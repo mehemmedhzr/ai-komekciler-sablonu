@@ -1,0 +1,11 @@
+Kimden: Sistem inzibatçısı <sysadmin@numune.test>
+Kime: Bütün əməkdaşlar <hami@numune.test>
+Movzu: Şənbə günü poçt serverində planlı texniki iş
+Tarix: bugun 07:30
+Cavablanib: xeyr
+
+Hörmətli əməkdaşlar,
+
+Şənbə günü 10:00–14:00 arası poçt serverində planlı texniki iş aparılacaq. Bu müddətdə poçt xidməti əlçatan olmayacaq.
+
+Sistem inzibatçısı

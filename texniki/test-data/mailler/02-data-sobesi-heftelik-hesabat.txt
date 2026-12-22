@@ -1,0 +1,20 @@
+Kimden: Kamal Sınaqov <kamal.sinaqov@numune.test>
+Kime: Rüstəm Nümunəzadə <rustem.numunezade@numune.test>
+Movzu: Data şöbəsi — həftəlik hesabat (51-ci həftə)
+Tarix: -3g 17:10
+Cavablanib: xeyr
+Elave: var
+
+Rüstəm müəllim, salam.
+
+Şöbənin bu həftəki hesabatını təqdim edirəm:
+
+1. Müraciətlər üzrə aylıq analitik panel yeniləndi, noyabr məlumatları əlavə olundu.
+2. Data anbarında köhnə cədvəllərin arxivləşdirilməsi 70% tamamlandı (gələn həftə bitəcək).
+3. Statistika idarəsi üçün rüblük məlumat ixracı hazırlandı və göndərildi.
+4. Problem: hesabat serverinin disk tutumu 85%-ə çatıb, genişləndirmə lazımdır.
+
+Gələn həftə: arxivləşdirmənin tamamlanması, panelə regional bölgü əlavə edilməsi.
+
+Hörmətlə,
+Kamal

@@ -1,0 +1,53 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python texniki/poct/poct.py *)",
+      "Bash(python texniki/poct/test_poct.py)",
+      "PowerShell(python texniki/poct/poct.py *)",
+      "PowerShell(python texniki\\poct\\poct.py *)",
+      "PowerShell(python texniki/poct/test_poct.py)",
+      "PowerShell(python texniki\\poct\\test_poct.py)",
+      "Bash(python texniki/redmine/redmine.py *)",
+      "Bash(python texniki/redmine/test_redmine.py)",
+      "PowerShell(python texniki/redmine/redmine.py *)",
+      "PowerShell(python texniki\\redmine\\redmine.py *)",
+      "PowerShell(python texniki/redmine/test_redmine.py)",
+      "PowerShell(python texniki\\redmine\\test_redmine.py)",
+      "Bash(python texniki/portal/portal.py test*)",
+      "Bash(python texniki/portal/test_portal.py)",
+      "PowerShell(python texniki/portal/portal.py test*)",
+      "PowerShell(python texniki\\portal\\portal.py test*)",
+      "PowerShell(python texniki/portal/test_portal.py)",
+      "PowerShell(python texniki\\portal\\test_portal.py)",
+      "Bash(python texniki/brif_melumat.py)",
+      "PowerShell(python texniki/brif_melumat.py)",
+      "PowerShell(python texniki\\brif_melumat.py)",
+      "Bash(python texniki/ofis_ekrani.py)",
+      "Bash(python texniki/ofis_ekrani.py --brif)",
+      "PowerShell(python texniki/ofis_ekrani.py)",
+      "PowerShell(python texniki\\ofis_ekrani.py)",
+      "PowerShell(python texniki/ofis_ekrani.py --brif)",
+      "PowerShell(python texniki\\ofis_ekrani.py --brif)",
+      "Bash(python texniki/test_ofis.py)",
+      "PowerShell(python texniki/test_ofis.py)",
+      "PowerShell(python texniki\\test_ofis.py)"
+    ],
+    "deny": [
+      "Read(./texniki/.env)",
+      "Edit(./texniki/.env)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PROJECT_DIR}/.claude/hooks/env-qoruma.ps1\""
+          }
+        ]
+      }
+    ]
+  }
+}

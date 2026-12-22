@@ -1,0 +1,14 @@
+Kimden: Sektor Tənzimləyicisi — Məlumat xidməti <melumat@tenzimleyici.test>
+Kime: Rüstəm Nümunəzadə <rustem.numunezade@numune.test>
+Movzu: Məlumat: dövlət qurumları üçün parol siyasəti tövsiyələri
+Tarix: -1g 14:00
+Cavablanib: xeyr
+
+Hörmətli həmkarlar,
+
+Dövlət qurumlarının informasiya sistemlərində parol siyasətinə dair yenilənmiş tövsiyələr hazırlanmışdır: minimum 12 simvol, çoxfaktorlu autentifikasiya, 90 gündən bir məcburi dəyişmə əvəzinə sızma halında dəyişmə.
+
+Tövsiyələr məlumat üçündür. Cavab tələb olunmur.
+
+Hörmətlə,
+Sektor Tənzimləyicisi

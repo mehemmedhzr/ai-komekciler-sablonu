@@ -1,0 +1,30 @@
+[
+ {
+  "baslangic": "bugun 10:00",
+  "son": "bugun 10:45",
+  "movzu": "Departamentin həftəlik daxili iclası",
+  "yer": "Rüstəm müəllimin otağı",
+  "teskilatci": "Rüstəm Nümunəzadə"
+ },
+ {
+  "baslangic": "bugun 14:30",
+  "son": "bugun 15:30",
+  "movzu": "Satınalma ilə görüş: server avadanlığı",
+  "yer": "2-ci mərtəbə, iclas otağı",
+  "teskilatci": "Elvin Örnəkov"
+ },
+ {
+  "baslangic": "+1g 09:30",
+  "son": "+1g 10:00",
+  "movzu": "Rəşad ilə: şəbəkə kəsintisi üzrə təhlil",
+  "yer": "Onlayn",
+  "teskilatci": "Rəşad Nümunəli"
+ },
+ {
+  "baslangic": "+2g 11:00",
+  "son": "+2g 12:30",
+  "movzu": "Rəqəmsal transformasiya işçi qrupunun iclası",
+  "yer": "3-cü mərtəbə, iclas zalı",
+  "teskilatci": "Aparat"
+ }
+]

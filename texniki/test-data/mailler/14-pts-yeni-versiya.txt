@@ -1,0 +1,13 @@
+Kimden: Leyla Təcrübəli <leyla.tecrubeli@numune.test>
+Kime: Rüstəm Nümunəzadə <rustem.numunezade@numune.test>
+Movzu: E-müraciət portalının yeni versiyası — yerləşdirməyə icazə
+Tarix: bugun 09:20
+Cavablanib: xeyr
+
+Salam, Rüstəm müəllim.
+
+E-müraciət portalının 2.4 versiyası test mühitində yoxlanılıb (əsas dəyişiklik: fayl yükləmə limitinin artırılması və axtarışın sürətləndirilməsi). Çərşənbə axşamı 22:00-da istehsal mühitinə yerləşdirməyə icazə verirsinizmi? Yerləşdirmə təxminən 30 dəqiqə çəkəcək, geri qaytarma planı hazırdır.
+
+Hörmətlə,
+Leyla Təcrübəli
+Proqram təminatı şöbəsi (PTŞ)

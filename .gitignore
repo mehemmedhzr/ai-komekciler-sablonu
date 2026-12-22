@@ -1,0 +1,39 @@
+# Sirlər — heç vaxt commit edilmir
+texniki/.env
+*.env
+!*.env.example
+
+# Real bilik faylları (adlar, ünvanlar, imza, portal ünvanları). Git-də yalnız *.example.md
+bilik/qurum.md
+bilik/vip-siyahi.md
+bilik/uslub.md
+bilik/portallar.md
+bilik/radar.md
+
+# İş məlumatları: nəticələr, giriş sənədləri, vəziyyət qeydləri
+netice/**
+!netice/**/
+!netice/**/.gitkeep
+giris/*
+!giris/.gitkeep
+vezziyet/*
+!vezziyet/.gitkeep
+
+# Görüş qeydləri, transkriptlər və s. (heç vaxt)
+qeydler/
+
+# Claude-un şəxsi ayarları
+.claude/settings.local.json
+
+# Test rejimində yaradılan qaralamalar
+texniki/test-data/qaralamalar/
+
+# Quraşdırma paketləri (binar fayllar git-ə düşmür; siyahı: SIYAHI.md)
+texniki/paketler/*
+!texniki/paketler/SIYAHI.md
+
+# Python keşi, sistem faylları
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini

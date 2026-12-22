@@ -1,0 +1,15 @@
+Kimden: John Sample <j.sample@netcore-solutions.test>
+Kime: Rüstəm Nümunəzadə <rustem.numunezade@numune.test>
+Movzu: Firewall license renewal — expires 31 December
+Tarix: -2g 16:30
+Cavablanib: xeyr
+
+Dear Mr. Numunezade,
+
+This is a reminder that your firewall subscription licenses (2 units, threat protection bundle) expire on 31 December. To avoid service interruption, we need a purchase order confirmation by 24 December.
+
+The renewal quote is the same as last year. Please let us know if you would like to proceed or need an updated quote.
+
+Best regards,
+John Sample
+Account Manager, NetCore Solutions
