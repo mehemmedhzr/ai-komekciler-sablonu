@@ -30,7 +30,13 @@
       "PowerShell(python texniki\\ofis_ekrani.py --brif)",
       "Bash(python texniki/test_ofis.py)",
       "PowerShell(python texniki/test_ofis.py)",
-      "PowerShell(python texniki\\test_ofis.py)"
+      "PowerShell(python texniki\\test_ofis.py)",
+      "Bash(python texniki/adlar.py *)",
+      "PowerShell(python texniki/adlar.py *)",
+      "PowerShell(python texniki\\adlar.py *)",
+      "Bash(python texniki/test_adlar.py)",
+      "PowerShell(python texniki/test_adlar.py)",
+      "PowerShell(python texniki\\test_adlar.py)"
     ],
     "deny": [
       "Read(./texniki/.env)",
