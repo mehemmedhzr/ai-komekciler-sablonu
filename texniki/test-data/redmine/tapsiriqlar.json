@@ -9,7 +9,7 @@
    "description": "Test mühitində yoxlanılmış 2.4 versiyasının istehsal mühitinə yerləşdirilməsi. Geri qaytarma planı hazırlanmalıdır.",
    "journals": [{"user": {"id": 21, "name": "Leyla Təcrübəli"}, "created_on": "-1g", "notes": "Test mühitində yoxlama bitdi, icazə gözlənilir."}]},
   {"id": 9102, "project": {"id": 3, "name": "Şəbəkə şöbəsi"}, "tracker": {"id": 1, "name": "Tapşırıq"}, "status": {"id": 1, "name": "New"},
-   "subject": "Şəbəkə kəsintisi (çərşənbə axşamı) — kök səbəb təhlili", "author": {"id": 1, "name": "Rüstəm Nümunəzadə"},
+   "subject": "Şəbəkə kəsintisi (16:10–17:35) — kök səbəb təhlili", "author": {"id": 1, "name": "Rüstəm Nümunəzadə"},
    "assigned_to": {"id": 12, "name": "Rəşad Nümunəli"}, "start_date": "-1g", "due_date": "bugun", "done_ratio": 30,
    "description": "Kəsintinin səbəbi, təsiri və təkrarlanmaması üçün tədbirlər.", "journals": []},
   {"id": 9103, "project": {"id": 2, "name": "Data şöbəsi"}, "tracker": {"id": 1, "name": "Tapşırıq"}, "status": {"id": 2, "name": "In Progress"},

@@ -11,7 +11,7 @@ Həftəlik hesabat:
 - 2-ci mərtəbədə 3 köhnə kommutator dəyişdirildi.
 - VPN istifadəçilərinin siyahısı yoxlanıldı, 12 aktiv olmayan hesab bağlandı.
 - Firewall qaydalarının rüblük auditi başlanıb, 40% hazırdır.
-- Çərşənbə axşamı 16:10–17:35 şəbəkə kəsintisi: əsas marşrutlaşdırıcıda proqram xətası. Müvəqqəti həll tətbiq edilib, istehsalçıdan yeniləmə gözlənilir. Ətraflı arayışı ayrıca hazırlayıram.
+- Həftə ərzində 16:10–17:35 şəbəkə kəsintisi: əsas marşrutlaşdırıcıda proqram xətası. Müvəqqəti həll tətbiq edilib, istehsalçıdan yeniləmə gözlənilir. Ətraflı arayışı ayrıca hazırlayıram.
 
 Gələn həftə: firewall auditi, şənbə günü poçt serverində planlı texniki iş.
 

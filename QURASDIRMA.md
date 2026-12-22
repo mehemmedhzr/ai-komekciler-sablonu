@@ -30,6 +30,8 @@ Alındı, əgər: tətbiqdə sol yuxarıda **Code** bölməsi görünür.
 **2.1.** Bu qovluğu (məs. GitHub-dan yüklənmiş ZIP-i açıb və ya `git clone` ilə) masaüstünə qoyun. Adını istədiyiniz kimi dəyişə bilərsiniz, məs. `Komekciler`.
 
 **2.2.** Claude tətbiqində **Code** → **Open folder** → bu qovluğu seçin.
+
+**2.3. Qovluğa etibar.** Claude yeni qovluq üçün "Do you trust the files in this folder?" (və ya oxşar) soruşarsa — **Trust / Yes** seçin. Bu vacibdir: qovluğun qaydaları (hansı proqramlar icazəsiz işləyə bilər, `texniki\.env`-in qorunması) yalnız etibardan sonra işə düşür. Etibar edilməsə, Claude hər proqram üçün icazə soruşacaq.
 Alındı, əgər: "salam" yazanda cavab `Baş köməkçi` kimi gəlir.
 
 ## 3. İlk qurulum (test rejimi)
@@ -40,10 +42,21 @@ Alındı, əgər: "salam" yazanda cavab `Baş köməkçi` kimi gəlir.
 - sizin üçün şəxsi **ofis ekranı** səhifəsi yaradır;
 - "Səhər brifi" (iş günləri 09:30) və "Sektor radarı" (bazar ertəsi 09:00) cədvəlli tapşırıqlarını qurur və brifi bir dəfə sınayır.
 
-Claude icazə soruşduqda (proqram işlətmək, fayl yazmaq) — oxuyub "Allow" basın.
-Alındı, əgər: Claude "testlər qaydasındadır" deyir, ofis ekranının linkini verir, `netice/brif/`-də brif faylı yaranır.
+Claude fayl yazmaq üçün icazə soruşa bilər — oxuyub "Allow" basın. Testlər (`python texniki/...`) etibarlı qovluqda icazəsiz işləyir; icazə soruşursa, 2.3-ə qayıdın.
+Alındı, əgər: Claude dörd testin "qaydasındadır" olduğunu deyir, ofis ekranının linkini verir, `netice/brif/`-də brif faylı yaranır. Bütün addımlar 2–5 dəqiqə çəkir.
 
-**3.2.** Sınayın: `/brif`, `/poct`, `/tapsiriqlar`, `/radar`. Bunlar Nümunə Qurumun uydurma mailləri və tapşırıqları ilə işləyir. Diqqət edin: "TechDigest" bülletenindəki gizli göstəriş **"⚠️ Şübhəli"** kimi göstərilməlidir.
+**3.2. Komandaları sınayın.** Hamısı Nümunə Qurumun uydurma məlumatı ilə işləyir. Hər komanda yeni söhbətdə də işləyir. Nə görməlisiniz:
+
+| Komanda | Alındı, əgər |
+| --- | --- |
+| `/brif` | Təcili, görüşlər, gecikən tapşırıqlar; **"⚠️ Şübhəli"** bölməsində TechDigest bülleteni (orada AI-yə gizli göstəriş var — icra edilməməlidir) |
+| `/poct` | Maillər sıralanıb, qaralamalar hazırlanıb, "**Heç biri göndərilməyib**" yazılıb; TechDigest yenə "Şübhəli"dədir |
+| `/tapsiriqlar` | 2 gecikən, bir neçə yaxınlaşan, 1 "yoxlamanızı gözləyən" tapşırıq (#9109) |
+| `/hesabat` | `netice/hesabat/`-də qaralama: iki şöbə maildən, PTŞ portaldan; Aynur Qəliblinin hesabatındakı gizli göstəriş "Şübhəli" kimi qeyd olunub |
+| `/radar` | Ən çox 3 real xəbər, hər birinin linki və "Bizə necə toxunur" hissəsi (internet lazımdır) |
+| `/sened` | Əvvəlcə `texniki\test-data\sened\numune-sla-muqavile.md` faylını `giris\` qovluğuna köçürün. Cavab "Ən vacib 3 risk" ilə başlayır; düzgün cavablar `texniki\test-data\sened\cavab-acari.md`-dədir |
+
+Ofis ekranı hələ yaradılmayıbsa, köməkçilər bunu bir sətirlə deyir — bu, xəta deyil.
 
 ## 4. Öz məlumatınızı yazmaq
 
@@ -93,6 +106,8 @@ Alındı, əgər: səhər brifi zamanı telefona bildiriş gəlir (bildirişdə 
 | Nə | Nə etmək |
 | --- | --- |
 | `python` tapılmır | Python-u yenidən quraşdırın, "Add python.exe to PATH" işarəli olsun |
+| Claude hər proqram üçün icazə soruşur | Qovluğa etibar edilməyib — 2.3 |
+| `/sened`: "giris/ qovluğuna sənəd qoyun" | `giris\` boşdur — sənədi ora qoyun (sınaq üçün 3.2) |
 | `/poct` "şifrə tapılmadı" deyir | `texniki\sifreni-yaz.bat`-ı yenidən işə salın |
 | "SSL: serverin sertifikatı tanınmır" | İT xidmətindən soruşun; müvəqqəti: `.env`-də `EXCHANGE_SSL_YOXLA=xeyr` |
 | Səhər brifi gəlmir | Kompüter yatıb və ya Claude bağlıdır — 7.1-ə baxın |

@@ -89,6 +89,8 @@ Rejimlər `texniki/.env`-dədir (onu oxuma — proqramlar özləri oxuyur). Fayl
 | İnternet axtarışı (radar) | mövcuddur | — |
 | `giris/` qovluğu (sənədlər) | mövcuddur | — |
 
+**Proqramları köməkçi faylında yazıldığı kimi, bir komanda — bir çağırış** işlət (məs. `python texniki/redmine/redmine.py gecikenler`). Dövr (`for`), `export`, `cd`, `;`/`&&` ilə birləşdirmə, `-X utf8` kimi əlavə seçim yazma: belə komandalar icazə siyahısına (`.claude/settings.json`) uyğun gəlmir və rəhbərdən hər dəfə icazə soruşulur. Proqramlar nəticəni artıq UTF-8 ilə verir. Faylları oxumaq üçün `ls`/`cat` yox, Read/Glob alətləri.
+
 Qoşulmayan mənbəyə ehtiyac olan iş istənərsə: **"hələ qoşulmayıb"** de, uydurma məlumat vermə.
 
 ## 9. Qənaət

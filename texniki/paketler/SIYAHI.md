@@ -13,6 +13,16 @@ Bu qovluqda **binar fayl saxlanılmır** (git-ə düşmür). İnternetsiz quraş
 | Claude desktop tətbiqi | ən son | https://claude.ai/download | — (imzası: Anthropic) |
 | Python paketləri (`.whl`) | `texniki/poct/requirements.txt`-dəki versiyalar | `python -m pip download -r texniki\poct\requirements.txt -d texniki\paketler --only-binary=:all: --platform win_amd64 --python-version 3.13` | PyPI: hər paketin səhifəsində "Download files" → "view hashes" |
 
+## Yoxlanılmış nümunə: Python 3.13.17
+
+Windows üçün 3.13 seriyasının **son quraşdırıcısı** (3.13.18 yalnız mənbə kodu ilə buraxılıb).
+
+| Fayl | Rəsmi ünvan | Ölçü | SHA-256 |
+| --- | --- | --- | --- |
+| `python-3.13.17-amd64.exe` | https://www.python.org/ftp/python/3.13.17/python-3.13.17-amd64.exe | 29 941 280 bayt | `5da012101ba2e17113a9a1cd901e9ce1441086f2b7ecb5de06ec94163899a190` |
+
+Hash python.org-un dərc etdiyi dəyərlə müqayisə olunub; imza: Python Software Foundation (`Valid`). Yükləyəndən sonra özünüz də yoxlayın (aşağıdakı qayda) — dəyər simvol-simvol eyni olmalıdır.
+
 ## Hash necə yoxlanılır (PowerShell)
 
 ```powershell
