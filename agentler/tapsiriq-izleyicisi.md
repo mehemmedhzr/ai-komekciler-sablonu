@@ -28,6 +28,10 @@ rəhbərə verilən və onun verdiyi tapşırıqları poçtdan və tapşırıq s
 - **Daxili portal** — portalda tapşırıq bölməsi varsa, `bilik/portallar.md`-də yazılır və yalnız brauzerlə oxunur (bax: `texniki/portal/`).
 - `vezziyet/tapsiriqlar.md` — son yoxlama vaxtı.
 
+## Adlar — `texniki/adlar.py`
+- Tapşırığın məsulunu özün müqayisə etmə: `python texniki/adlar.py tani "<ad>" ...` (Redmine id varsa: `--redmine-id <id>`). Maildə və Redmine-da fərqli yazılan eyni şəxsin tapşırıqlarını birləşdir.
+- `taninmadi` — adı olduğu kimi yaz, yanında "(tanınmadı)". Heç vaxt başqa şəxsə aid etmə.
+
 ## Nəticəni haraya yazır
 - `netice/tapsiriqlar/YYYY-MM-DD.md`
 

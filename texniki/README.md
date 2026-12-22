@@ -20,6 +20,8 @@
 | `portal/test_portal.py` | Təhlükəsizlik (klik, forma, şəbəkə yoxdur) + işləmə testi; Node.js varsa `oxu.js`-i də sınayır |
 | `brif_melumat.py` | Səhər brifi üçün poçt, təqvim, tapşırıqlar — bir yığcam JSON (yalnız oxuyur) |
 | `ofis_ekrani.py` | Bütün sayları bir dəfə hesablayır; `--brif`: brif mətni, tam siyahılar, bildiriş mətni; həmişə ofis ekranının `data.json`-u |
+| `adlar.py` | Ad uyğunlaşdırma: sıra, transliterasiya və ata adı fərq etmir; reyestr `bilik/insanlar.md`; tanınmayan/iki nəfərə uyğun ad — "tanınmadı" |
+| `test_adlar.py` | Ad testləri (uydurma reyestr); `bilik/adlar-testleri.md` varsa — real hallar da |
 | `test_ofis.py` | Say uyğunluğu testi: başlıq = siyahı, brif = bildiriş = səhifə = kartlar; uyğunsuzluqda heç nə yazılmır |
 | `ofis/index.html` | Ofis ekranı səhifəsi (claude.ai artifact); məlumatı `data.json`-dan oxuyur |
 | `cedvel/` | Cədvəlli tapşırıqların mətnləri (`/qurulum` bunlarla yaradır) |
@@ -52,6 +54,7 @@ python texniki/poct/test_poct.py
 python texniki/redmine/test_redmine.py
 python texniki/portal/test_portal.py
 python texniki/test_ofis.py
+python texniki/test_adlar.py
 powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/test-env-qoruma.ps1
 ```
 

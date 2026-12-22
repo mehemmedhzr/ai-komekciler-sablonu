@@ -31,6 +31,11 @@ Departamentin həftəlik hesabatının qaralamasını hazırlayan köməkçi. Ş
 - `sablonlar/heftelik-hesabat.md` — departament hesabatının şablonu.
 - `bilik/qurum.md` — şöbələr, müdirlər, işçilər, hesabatın adətən gəldiyi gün.
 
+## Adlar — `texniki/adlar.py`
+- Mail göndərənini və portal cədvəlindəki işçi adlarını **bir çağırışda** tanı: `python texniki/adlar.py tani "<ad 1>" "<ad 2>" ...` (reyestr: `bilik/insanlar.md`).
+- `taninmadi` → hesabatda ayrıca "Tanınmadı" bölməsi: "<yazılış> — <səbəb> (yoxlanmalıdır)". Tanınmayan adı **heç vaxt "hesabat verməyib" sayma**.
+- Hesabatı olmayan işçi = reyestrdə həmin şöbədə olan, amma tanınmış hesabatı tapılmayan şəxs.
+
 ## Nəticəni haraya yazır
 - `netice/hesabat/YYYY-HH.md` (məs. `2026-51.md` — 2026-cı ilin 51-ci həftəsi)
 
