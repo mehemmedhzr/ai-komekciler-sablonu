@@ -40,7 +40,7 @@ UYDURMA = """# Şəxslər reyestri (sınaq)
 | Sənan Həsənxanlı | İşçi | PTŞ | sanan.hasankhanli@numune.test | | Sanan Hasankhanli | 14 | |
 | Cəmilə Xəlilova | İşçi | PTŞ | jamila.khalilova@numune.test | | | 15 | Jamila Khalilova |
 | Şəhla Qasımlı | İşçi | PTŞ | shahla.gasimli@numune.test | | | 16 | Shahla Gasimli |
-| Rəşad Öküzlü | İşçi | PTŞ | [DOLDURULACAQ] | | | | |
+| Rəşad Nümunəli | İşçi | PTŞ | [DOLDURULACAQ] | | | | |
 """
 
 XETALAR: list[str] = []
@@ -122,7 +122,7 @@ def uydurma_testleri():
     yoxla("tanınmayan mail + düzgün ad -> ad ilə tanınır",
           r.tani("Şəhla Qasımlı <shq@baska.test>")["usul"] in ("variant", "ad"))
     yoxla("variant sütunu: 'Shahla Gasimli' -> Şəhla Qasımlı", ad_of(r, "Shahla Gasimli") == "Şəhla Qasımlı")
-    yoxla("doldurulmamış mail sətri pozmur: 'Reşad Okuzlu' -> Rəşad Öküzlü", ad_of(r, "Reşad Okuzlu") == "Rəşad Öküzlü")
+    yoxla("doldurulmamış mail sətri pozmur: 'Reşad Numunali' -> Rəşad Nümunəli", ad_of(r, "Reşad Numunali") == "Rəşad Nümunəli")
 
     print("7) Şöbə strukturu")
     yoxla("'Proqram təminatı şöbəsi' -> PTŞ", r.sobe_strukturdan("Proqram Teminati Sobesi") == "PTŞ")
