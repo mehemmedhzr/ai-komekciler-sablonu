@@ -6,7 +6,13 @@ Ad uyğunlaşdırma — eyni şəxsi istənilən yazılışda tanıyır (yalnız
     python texniki/adlar.py tani --redmine-id 17
     python texniki/adlar.py reyestr              # reyestrdəki şəxslər və şöbələr (yığcam)
 
-Reyestr: bilik/insanlar.md (git-ə düşmür; nümunəsi bilik/insanlar.example.md).
+Reyestr mənbənin rejiminə görə seçilir (iki reyestr heç vaxt birləşdirilmir):
+  --menbe poct (standart): POCT_REJIMI=test -> texniki/test-data/insanlar-test.md (uydurma şəxslər);
+                           POCT_REJIMI=ews  -> yalnız bilik/insanlar.md (real; git-ə düşmür).
+  --menbe redmine: REDMINE_REJIMI=test -> insanlar-test.md; api -> bilik/insanlar.md.
+  --menbe portal:  bilik/portallar.md-də "**Rejim:** test" (və ya fayl yoxdur) -> insanlar-test.md;
+                   brauzer -> bilik/insanlar.md.
+Poçt və Redmine rejimi poct.py-nin ayar oxuyucusu ilə götürülür (ayar faylı yoxdursa: test).
 Başqa fayl üçün: --reyestr <yol> (testlər üçün).
 
 Tanıma ardıcıllığı:
@@ -31,7 +37,41 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
-REYESTR = KOK / "bilik" / "insanlar.md"
+REYESTR = KOK / "bilik" / "insanlar.md"                          # real (git-ə düşmür)
+TEST_REYESTR = KOK / "texniki" / "test-data" / "insanlar-test.md"  # uydurma (test maillərinin şəxsləri)
+PORTALLAR = KOK / "bilik" / "portallar.md"
+MENBE_ACARI = {"poct": ("POCT_REJIMI", "test"), "redmine": ("REDMINE_REJIMI", "test"),
+               "portal": ("PORTAL_REJIMI", "test")}
+
+
+def _ayarlar() -> dict:
+    """Rejim açarları üçün poct.py-nin mövcud ayar oxuyucusu (yeni oxuyucu yazılmır)."""
+    sys.path.insert(0, str(KOK / "texniki" / "poct"))
+    import poct  # noqa: E402  (yalnız ayarlari_oxu; şəbəkə qoşulmur)
+    return dict(poct.ayarlari_oxu(), PORTAL_REJIMI=_portal_rejimi())
+
+
+def _portal_rejimi() -> str:
+    """bilik/portallar.md-dəki ilk "**Rejim:** ..." dəyəri; fayl və ya sətir yoxdursa — test."""
+    if PORTALLAR.exists():
+        m = re.search(r"\*\*Rejim:\*\*\s*([\w-]+)", PORTALLAR.read_text(encoding="utf-8"))
+        if m:
+            return m.group(1).lower()
+    return "test"
+
+
+def test_rejimidir(menbe: str = "poct", ayarlar: dict | None = None) -> bool:
+    """Mənbə test rejimindədirmi? poct: POCT_REJIMI=test; redmine: REDMINE_REJIMI=test; portal: Rejim: test."""
+    if menbe not in MENBE_ACARI:
+        raise ValueError(f"naməlum mənbə: {menbe} (poct, redmine, portal)")
+    acar, standart = MENBE_ACARI[menbe]
+    ayarlar = _ayarlar() if ayarlar is None else ayarlar
+    return str(ayarlar.get(acar, standart)).strip().lower() == "test"
+
+
+def reyestr_yolu(menbe: str = "poct", ayarlar: dict | None = None) -> Path:
+    """Mənbənin rejiminə uyğun YEGANƏ reyestr: test -> insanlar-test.md, əks halda bilik/insanlar.md."""
+    return TEST_REYESTR if test_rejimidir(menbe, ayarlar) else REYESTR
 
 DOLDURULACAQ = re.compile(r"^\s*\[?\s*DOLDURULACAQ", re.I)
 MAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -111,8 +151,9 @@ def _sutun(setir: dict, *adlar: str) -> str:
 
 
 class Reyestr:
-    def __init__(self, fayl: Path | str | None = None):
-        self.fayl = Path(fayl) if fayl else REYESTR
+    def __init__(self, fayl: Path | str | None = None, menbe: str = "poct", ayarlar: dict | None = None):
+        self.fayl = Path(fayl) if fayl else reyestr_yolu(menbe, ayarlar)
+        self.test = self.fayl.resolve() == TEST_REYESTR.resolve()
         if not self.fayl.exists():
             raise FileNotFoundError(f"Reyestr tapılmadı: {self.fayl} (nümunə: bilik/insanlar.example.md)")
         metn = self.fayl.read_text(encoding="utf-8")
@@ -220,7 +261,9 @@ def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(prog="adlar.py", description="Ad uyğunlaşdırma (yalnız oxuyur).")
-    ap.add_argument("--reyestr", help="reyestr faylı (standart: bilik/insanlar.md)")
+    ap.add_argument("--reyestr", help="reyestr faylı (standart: mənbənin rejiminə görə)")
+    ap.add_argument("--menbe", choices=sorted(MENBE_ACARI), default="poct",
+                    help="adların mənbəyi: poct (standart), redmine, portal — reyestri rejimə görə seçir")
     alt = ap.add_subparsers(dest="komanda", required=True)
     t = alt.add_parser("tani", help="adları reyestrə görə tanı")
     t.add_argument("adlar", nargs="*")
@@ -229,17 +272,17 @@ def main(argv=None) -> int:
     alt.add_parser("reyestr", help="reyestrin yığcam siyahısı")
     a = ap.parse_args(argv)
     try:
-        r = Reyestr(a.reyestr)
+        r = Reyestr(a.reyestr, menbe=a.menbe)
     except FileNotFoundError as e:
         print(json.dumps({"xeta": str(e)}, ensure_ascii=False))
         return 1
     if a.komanda == "reyestr":
-        n = r.yigcam()
+        n = {"reyestr": "test" if r.test else "real", **r.yigcam()}
     else:
         n = [r.tani(x) for x in a.adlar]
         if a.mail or a.redmine_id:
             n.append(r.tani(None, mail=a.mail, redmine_id=a.redmine_id))
-        n = {"tanindi": [x for x in n if x["netice"] == "tanindi"],
+        n = {"reyestr": "test" if r.test else "real", "tanindi": [x for x in n if x["netice"] == "tanindi"],
              "taninmadi": [x for x in n if x["netice"] != "tanindi"]}
     print(json.dumps(n, ensure_ascii=False, indent=1))
     return 0

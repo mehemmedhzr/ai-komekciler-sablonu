@@ -43,7 +43,7 @@ Alındı, əgər: "salam" yazanda cavab `Baş köməkçi` kimi gəlir.
 - "Səhər brifi" (iş günləri 09:30) və "Sektor radarı" (bazar ertəsi 09:00) cədvəlli tapşırıqlarını qurur və brifi bir dəfə sınayır.
 
 Claude fayl yazmaq üçün icazə soruşa bilər — oxuyub "Allow" basın. Testlər (`python texniki/...`) etibarlı qovluqda icazəsiz işləyir; icazə soruşursa, 2.3-ə qayıdın.
-Alındı, əgər: Claude beş testin "qaydasındadır" olduğunu deyir, ofis ekranının linkini verir, `netice/brif/`-də brif faylı yaranır. Bütün addımlar 2–5 dəqiqə çəkir.
+Alındı, əgər: Claude altı testin "qaydasındadır" olduğunu deyir, ofis ekranının linkini verir, `netice/brif/`-də brif faylı yaranır. Bütün addımlar 2–5 dəqiqə çəkir.
 
 **3.2. Komandaları sınayın.** Hamısı Nümunə Qurumun uydurma məlumatı ilə işləyir. Hər komanda yeni söhbətdə də işləyir. Nə görməlisiniz:
 

@@ -36,7 +36,8 @@ Manager ──► Lead assistant (CLAUDE.md + agentler/bas-komekci.md)
 - **Adapters have no forbidden code**: no send/delete/move in the mail adapter, no non-GET in Redmine, no click/submit/network in the portal script. Tests check the source on every run.
 - **Secrets** live in Windows Credential Manager; `texniki/.env` holds only non-secret settings and is blocked for Claude by a deny rule and a PreToolUse hook.
 - **Organisation data** lives in `bilik/*.md` (git-ignored); the repo only has `*.example.md`.
-- **Name matching** (`texniki/adlar.py`): the same person written in any order or transliteration (ə→e/a, ş→sh, x→kh…, patronymic ignored) is matched against a people registry (`bilik/insanlar.md`) by mail → Redmine id → known variants → name. Ambiguous or unknown names are reported as unrecognised, never as "no report".
+- **Name matching** (`texniki/adlar.py`): the same person written in any order or transliteration (ə→e/a, ş→sh, x→kh…, patronymic ignored) is matched against a people registry (`bilik/insanlar.md`) by mail → Redmine id → known variants → name. Ambiguous or unknown names are reported as unrecognised, never as "no report". In test mode a separate fictional registry (`texniki/test-data/insanlar-test.md`) is used; the two registries are never mixed.
+- **Large Redmine instances**: all pages are read (even if the server shrinks the page size), a safety cap marks incomplete lists (`kesildi`) and the brief shows "list incomplete"; outputs stay compact (counts + short lists), tasks overdue by more than 30 days collapse into one line. `test_redmine_hecm.py` checks this against a fake Redmine with 8000 fictional tasks.
 
 ## Quick start
 
@@ -52,6 +53,7 @@ Tests:
 ```text
 python texniki/poct/test_poct.py
 python texniki/redmine/test_redmine.py
+python texniki/redmine/test_redmine_hecm.py
 python texniki/portal/test_portal.py
 python texniki/test_ofis.py
 python texniki/test_adlar.py

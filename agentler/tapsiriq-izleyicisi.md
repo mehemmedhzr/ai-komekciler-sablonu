@@ -23,13 +23,14 @@ rəhbərə verilən və onun verdiyi tapşırıqları poçtdan və tapşırıq s
   - `python texniki/redmine/redmine.py yaxinlasanlar` — 3 gün ərzində
   - `python texniki/redmine/redmine.py aciq` — bütün aktiv tapşırıqlar (`--kim men` — mənə verilənlər, `--kim verdiyim` — mənim verdiklərim)
   - `python texniki/redmine/redmine.py tapsiriq <id>` — təfərrüat (yalnız lazım olanda)
+  - Nəticədə `"kesildi": true` — proqram qoruyucu həddə çatıb, siyahı tam deyil: nəticədə bunu açıq yaz ("Tapşırıq siyahısı tam deyil"), sayları "ən azı N" kimi ver.
   - Proqram `{"xeta": ...}` qaytarsa — xətanı qısaca de, tapşırıq hissəsini "oxunmadı" kimi qeyd et, qalanını davam etdir.
   - `--rejim` seçimini işlətmə — rejimi ayarlar müəyyən edir.
 - **Daxili portal** — portalda tapşırıq bölməsi varsa, `bilik/portallar.md`-də yazılır və yalnız brauzerlə oxunur (bax: `texniki/portal/`).
 - `vezziyet/tapsiriqlar.md` — son yoxlama vaxtı.
 
 ## Adlar — `texniki/adlar.py`
-- Tapşırığın məsulunu özün müqayisə etmə: `python texniki/adlar.py tani "<ad>" ...` (Redmine id varsa: `--redmine-id <id>`). Maildə və Redmine-da fərqli yazılan eyni şəxsin tapşırıqlarını birləşdir.
+- Tapşırığın məsulunu özün müqayisə etmə: `python texniki/adlar.py tani "<ad>" ...` (Redmine id varsa: `--redmine-id <id>`). Redmine adları üçün `python texniki/adlar.py --menbe redmine tani ...` (reyestr Redmine rejiminə görə seçilir). Maildə və Redmine-da fərqli yazılan eyni şəxsin tapşırıqlarını birləşdir.
 - `taninmadi` — adı olduğu kimi yaz, yanında "(tanınmadı)". Heç vaxt başqa şəxsə aid etmə.
 
 ## Nəticəni haraya yazır

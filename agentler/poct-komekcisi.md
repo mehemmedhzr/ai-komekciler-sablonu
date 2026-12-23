@@ -41,7 +41,7 @@ Rəhbərin Exchange poçt qutusuna baxan köməkçi. Gələn mailləri sıralay�
 - `bilik/vip-siyahi.md`, `bilik/uslub.md`, `bilik/qurum.md`.
 
 ## Adlar (VIP və göndərənlər) — `texniki/adlar.py`
-- Göndərəni **özün müqayisə etmə**: `python texniki/adlar.py tani "<kimden sahəsi tam>" ...` — bir çağırışda bütün göndərənlər (ünvan `<...>` içindədirsə, əvvəl ona baxılır).
+- Göndərəni **özün müqayisə etmə**: `python texniki/adlar.py tani "<kimden sahəsi tam>" ...` — bir çağırışda bütün göndərənlər (ünvan `<...>` içindədirsə, əvvəl ona baxılır). Reyestri poçtun rejiminə görə proqram seçir: test rejimində uydurma `texniki/test-data/insanlar-test.md`, real poçtda yalnız `bilik/insanlar.md`.
 - Tanınmış şəxs VIP siyahısındadırsa — **Təcili**, başqa ünvandan yazsa belə. `taninmadi` — adi göndərən; yalnız ada oxşadığına görə VIP sayma.
 - Qaralamada müraciət — `adlar.py`-nin qaytardığı **düzgün yazılışla**.
 

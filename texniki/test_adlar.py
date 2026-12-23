@@ -137,13 +137,90 @@ def uydurma_testleri():
     yoxla(f"importlar: {sorted(mod)}", not qadagan)
 
 
+BASQA_REYESTR = """## Şöbələr
+
+| Şöbə | Qısa ad | Müdir | Hesabat necə gəlir | Hesabat vaxtı | Redmine strukturu |
+| --- | --- | --- | --- | --- | --- |
+| Analitika şöbəsi | Analitika | Tural Başqayev | mail | — | Analitika |
+
+## Şəxslər
+
+| Ad (düzgün yazılış) | Rol | Şöbə | Mail | Portalda görünüşü | Redmine-da görünüşü | Redmine id | Ad variantları |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Tural Başqayev | Şöbə müdiri | Analitika | tural.basqayev@real-numune.test | | | 501 | |
+"""
+
+
+def reyestr_ayriligi():
+    """Test rejimi -> yalnız texniki/test-data/insanlar-test.md; real rejim -> yalnız bilik/insanlar.md."""
+    print("10) İki reyestr qarışmır")
+    T, R = adlar.TEST_REYESTR, adlar.REYESTR
+    yoxla("poct test -> insanlar-test.md", adlar.reyestr_yolu("poct", {"POCT_REJIMI": "test"}) == T)
+    yoxla("poct ews -> bilik/insanlar.md", adlar.reyestr_yolu("poct", {"POCT_REJIMI": "ews"}) == R)
+    yoxla("poct, ayar yoxdur -> test", adlar.reyestr_yolu("poct", {}) == T)
+    yoxla("redmine test -> insanlar-test.md", adlar.reyestr_yolu("redmine", {"REDMINE_REJIMI": "test"}) == T)
+    yoxla("redmine api -> bilik/insanlar.md", adlar.reyestr_yolu("redmine", {"REDMINE_REJIMI": "api"}) == R)
+    yoxla("portal brauzer -> bilik/insanlar.md (poçt test olsa belə)",
+          adlar.reyestr_yolu("portal", {"POCT_REJIMI": "test", "PORTAL_REJIMI": "brauzer"}) == R)
+    yoxla("portal test -> insanlar-test.md", adlar.reyestr_yolu("portal", {"PORTAL_REJIMI": "test"}) == T)
+    try:
+        adlar.reyestr_yolu("mesenger", {})
+        yoxla("naməlum mənbə -> xəta", False)
+    except ValueError:
+        yoxla("naməlum mənbə -> xəta", True)
+
+    yoxla("insanlar-test.md mövcuddur", T.exists())
+    t = adlar.Reyestr(menbe="poct", ayarlar={"POCT_REJIMI": "test"})
+    yoxla("test rejimində yüklənən fayl = insanlar-test.md, r.test", t.fayl == T and t.test)
+    yoxla("test reyestrində bütün maillər .test ilə bitir",
+          all(p["mail"].endswith(".test") for p in t.sexsler if p["mail"]))
+
+    kohne = adlar.REYESTR
+    with tempfile.TemporaryDirectory() as q:
+        adlar.REYESTR = Path(q) / "insanlar.md"
+        try:
+            adlar.Reyestr(menbe="poct", ayarlar={"POCT_REJIMI": "ews"})
+            yoxla("ews + real reyestr yoxdur -> xəta (testə keçmir)", False)
+        except FileNotFoundError:
+            yoxla("ews + real reyestr yoxdur -> xəta (testə keçmir)", True)
+        Path(adlar.REYESTR).write_text(BASQA_REYESTR, encoding="utf-8")
+        e = adlar.Reyestr(menbe="poct", ayarlar={"POCT_REJIMI": "ews"})
+        yoxla("ews -> real fayl, r.test = False", e.fayl == adlar.REYESTR and not e.test)
+        yoxla("ews: test maillərinin şəxsi tanınmır", ad_of(e, "Kamal Sınaqov") == "TANINMADI"
+              and ad_of(e, None, mail="kamal.sinaqov@numune.test") == "TANINMADI")
+        yoxla("test: real reyestrin şəxsi tanınmır", ad_of(t, "Tural Başqayev") == "TANINMADI"
+              and ad_of(t, None, mail="tural.basqayev@real-numune.test") == "TANINMADI")
+    adlar.REYESTR = kohne
+
+    yoxla("02 göndərəni -> Kamal Sınaqov (Data)",
+          t.tani("Kamal Sınaqov", mail="kamal.sinaqov@numune.test").get("sobe") == "Data")
+    yoxla("03 göndərəni -> Rəşad Nümunəli (Şəbəkə)",
+          t.tani("Rəşad Nümunəli", mail="resad.numuneli@numune.test").get("sobe") == "Şəbəkə")
+    yoxla("test Redmine id-ləri 11, 12, 21, 22 tanınır",
+          all(t.tani(None, redmine_id=i)["netice"] == "tanindi" for i in (11, 12, 21, 22)))
+    yoxla("test Redmine strukturları -> şöbələr", [t.sobe_strukturdan(x) for x in
+          ("Data şöbəsi", "Şəbəkə şöbəsi", "PTŞ")] == ["Data", "Şəbəkə", "PTŞ"])
+
+    # real reyestr doldurulubsa: iki reyestrin şəxsləri və ünvanları kəsişmir
+    numune = KOK / "bilik" / "insanlar.example.md"
+    if not R.exists():
+        print("  (bilik/insanlar.md yoxdur — kəsişmə yoxlaması ATLANDI)")
+    elif numune.exists() and R.read_text(encoding="utf-8") == numune.read_text(encoding="utf-8"):
+        print("  (bilik/insanlar.md hələ nümunənin surətidir — kəsişmə yoxlaması ATLANDI; öz şəxslərinizi yazın)")
+    else:
+        r = adlar.Reyestr(R)
+        kesisen = [p["ad"] for p in t.sexsler if r.tani(p["ad"], mail=p["mail"] or None)["netice"] == "tanindi"]
+        kesisen += [p["ad"] for p in r.sexsler if t.tani(p["ad"], mail=p["mail"] or None)["netice"] == "tanindi"]
+        yoxla(f"real və test reyestrinin şəxsləri bir-birində tanınmır ({len(kesisen)} kəsişmə)", not kesisen)
+
+
 def real_testler():
     f = KOK / "bilik" / "adlar-testleri.md"
     if not f.exists():
         print("9) Real hallar: bilik/adlar-testleri.md yoxdur — ATLANDI")
         return
     try:
-        r = adlar.Reyestr()
+        r = adlar.Reyestr(adlar.REYESTR)          # real hallar həmişə real reyestrlə (rejimdən asılı deyil)
     except FileNotFoundError as e:
         yoxla(f"real reyestr: {e}", False)
         return
@@ -163,6 +240,7 @@ def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     uydurma_testleri()
+    reyestr_ayriligi()
     real_testler()
     print()
     if XETALAR:

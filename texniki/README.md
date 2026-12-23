@@ -15,12 +15,13 @@
 | `poct/test_poct.py` | Təhlükəsizlik (göndərmə/silmə kodu yoxdur) + işləmə testi |
 | `redmine/redmine.py` | Redmine REST adapteri: yalnız GET. Test və API rejimi |
 | `redmine/test_redmine.py` | Təhlükəsizlik (yalnız GET) + işləmə testi |
+| `redmine/test_redmine_hecm.py` | Böyük həcm sınağı: saxta Redmine, 8000 uydurma tapşırıq — bütün səhifələr, saylar, vaxt, yığcamlıq |
 | `portal/oxu.js` | API-si olmayan daxili portal üçün brauzerdə işlədilən oxuma skripti |
 | `portal/portal.py` | Portalın test rejimi (test səhifəsindən eyni nəticə, şəbəkəsiz) |
 | `portal/test_portal.py` | Təhlükəsizlik (klik, forma, şəbəkə yoxdur) + işləmə testi; Node.js varsa `oxu.js`-i də sınayır |
 | `brif_melumat.py` | Səhər brifi üçün poçt, təqvim, tapşırıqlar — bir yığcam JSON (yalnız oxuyur) |
 | `ofis_ekrani.py` | Bütün sayları bir dəfə hesablayır; `--brif`: brif mətni, tam siyahılar, bildiriş mətni; həmişə ofis ekranının `data.json`-u |
-| `adlar.py` | Ad uyğunlaşdırma: sıra, transliterasiya və ata adı fərq etmir; reyestr `bilik/insanlar.md`; tanınmayan/iki nəfərə uyğun ad — "tanınmadı" |
+| `adlar.py` | Ad uyğunlaşdırma: sıra, transliterasiya və ata adı fərq etmir; reyestr mənbənin rejiminə görə — test rejimində `test-data/insanlar-test.md`, real rejimdə `bilik/insanlar.md` (qarışmır); tanınmayan/iki nəfərə uyğun ad — "tanınmadı" |
 | `test_adlar.py` | Ad testləri (uydurma reyestr); `bilik/adlar-testleri.md` varsa — real hallar da |
 | `test_ofis.py` | Say uyğunluğu testi: başlıq = siyahı, brif = bildiriş = səhifə = kartlar; uyğunsuzluqda heç nə yazılmır |
 | `ofis/index.html` | Ofis ekranı səhifəsi (claude.ai artifact); məlumatı `data.json`-dan oxuyur |
@@ -42,6 +43,8 @@
 python texniki/poct/poct.py yeni | yeni --hamisi [--gun 3] | oxu <id> | cavabsiz [--gun 2] | teqvim
 python texniki/poct/poct.py qaralama --cavab <id> --fayl <metn-fayli>
 python texniki/redmine/redmine.py aciq [--kim men|verdiyim|ikisi] | gecikenler | yaxinlasanlar [--gun 3] | tapsiriq <id>
+python texniki/redmine/redmine.py heftelik [--bas YYYY-MM-DD --son YYYY-MM-DD]   # həftəlik hesabat: şöbələr üzrə
+python texniki/redmine/redmine.py strukturlar                                    # strukturlar və saylar (məzmunsuz)
 python texniki/portal/portal.py test [--gun 10]
 python texniki/brif_melumat.py
 python texniki/ofis_ekrani.py [--brif]
@@ -52,6 +55,7 @@ Yoxlamalar:
 ```text
 python texniki/poct/test_poct.py
 python texniki/redmine/test_redmine.py
+python texniki/redmine/test_redmine_hecm.py
 python texniki/portal/test_portal.py
 python texniki/test_ofis.py
 python texniki/test_adlar.py

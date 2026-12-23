@@ -58,6 +58,23 @@ yoxla("düzgün məlumatda uyğunsuzluq yoxdur", o.yoxla(tam, md, bild) == [])
 yoxla("tapşırıq faylında köhnə gecikənlər ayrı-ayrı", all(f"K{i}" in o.tapsiriq_md(br) for i in (7, 8, 9)))
 yoxla("tapşırıq linki '#N' kimi", "[#1](u1)" in md)
 
+# --- tapşırıq siyahısı kəsiləndə (kesildi: true) brifdə, tapşırıq faylında və səhifədə qeyd
+yoxla("kəsilməyəndə xəbərdarlıq yoxdur", br["xeberdarliqlar"] == [] and "siyahısı tam deyil" not in md)
+mk = copy.deepcopy(mel); mk["tapsiriq"]["kesildi"] = True
+bk = o.brif_qur(mk, qeyd)
+mdk = o.brif_md(bk)
+yoxla("kesildi -> brifdə 'Tapşırıq siyahısı tam deyil'", bk["xeberdarliqlar"] == [o.TAPSIRIQ_TAM_DEYIL] and o.TAPSIRIQ_TAM_DEYIL in mdk)
+yoxla("kesildi -> tapşırıq faylında da", o.TAPSIRIQ_TAM_DEYIL in o.tapsiriq_md(bk))
+yoxla("kesildi -> səhifə məlumatında (qisa səviyyədə də)",
+      o.TAPSIRIQ_TAM_DEYIL in json.dumps(o.seviyyeye_gore(bk, "qisa"), ensure_ascii=False))
+yoxla("kesildi -> saylar dəyişmir", bk["saylar"] == br["saylar"])
+yoxla("kesildi: düzgün məlumatda uyğunsuzluq yoxdur", o.yoxla({"brif": bk, "kartlar": []}, mdk, o.bildiris(bk["saylar"])) == [])
+p = copy.deepcopy(bk); p["xeberdarliqlar"] = []
+yoxla("kesildi, qeyd itib -> tutulur", any("tam deyil" in x for x in o.yoxla({"brif": p})))
+yoxla("qeyd brif mətnindən itib -> tutulur",
+      any("xəbərdarlıq" in x for x in o.yoxla({"brif": bk}, mdk.replace(o.TAPSIRIQ_TAM_DEYIL, ""))))
+yoxla("səhifə qeydi göstərir (index.html)", "br.xeberdarliqlar" in (Path(o.__file__).parent / "ofis" / "index.html").read_text(encoding="utf-8"))
+
 # --- pozulmuş hallar
 p = copy.deepcopy(tam); p["brif"]["bolmeler"][0]["say"] = 9
 yoxla("başlıq ≠ siyahı tutulur", any("Təcili" in x for x in o.yoxla(p)))

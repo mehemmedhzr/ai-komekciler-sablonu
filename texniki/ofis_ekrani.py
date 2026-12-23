@@ -203,13 +203,19 @@ def brif_qur(mel: dict, qeyd: dict) -> dict:
     xetalar = [f"{ad}: {v['xeta']}" for ad, v in (("Poçt", poct), ("Tapşırıqlar", tp)) if isinstance(v, dict) and "xeta" in v]
     if isinstance(teq, dict) and "xeta" in teq:
         xetalar.append(f"Təqvim: {teq['xeta']}")
+    xeberdarliqlar = [TAPSIRIQ_TAM_DEYIL] if isinstance(tp, dict) and tp.get("kesildi") else []
     gun = date.fromisoformat(mel["tarix"])
     return {"basliq": f"Səhər brifi — {GUNLER[gun.weekday()]}, {gun:%d.%m.%Y}",
             "tarix": mel["tarix"], "vaxt": datetime.now().strftime("%Y-%m-%d %H:%M"),
             "saylar": saylar, "bolmeler": bolmeler, "tapsiriqlar": tapsiriq,
             "rejim": {"poct": poct.get("rejim", "?"), "tapsiriq": tp.get("rejim", "?")},
-            "xetalar": xetalar, "_cavab_tam": b["cavab"], "_melumat_tam": b["melumat"],
-            "_kohne_tam": kohne_tam if "xeta" not in tp else []}
+            "xetalar": xetalar, "xeberdarliqlar": xeberdarliqlar, "_cavab_tam": b["cavab"], "_melumat_tam": b["melumat"],
+            "_kohne_tam": kohne_tam if "xeta" not in tp else [],
+            "_tapsiriq_kesildi": bool(isinstance(tp, dict) and tp.get("kesildi"))}
+
+
+TAPSIRIQ_TAM_DEYIL = ("Tapşırıq siyahısı tam deyil: proqram qoruyucu həddə çatıb, bəzi tapşırıqlar oxunmayıb — "
+                      "tapşırıq sayları real saydan az ola bilər")
 
 
 def bildiris(s: dict) -> str:
@@ -230,6 +236,8 @@ def brif_md(br: dict) -> str:
         if x["daha"]:
             s.append(f"- +{x['daha']} mail daha, bax: netice/poct/")
         s.append("")
+    for x in br.get("xeberdarliqlar", []):
+        s.append(f"⚠️ {x}")
     for x in br["xetalar"]:
         s.append(f"_Oxunmadı — {x}_")
     s.append(f"_Poçt: {br['rejim']['poct']} rejimi. Tapşırıqlar: {br['rejim']['tapsiriq']} rejimi._")
@@ -238,7 +246,7 @@ def brif_md(br: dict) -> str:
 
 def tapsiriq_md(br: dict) -> str:
     """Tam siyahı: köhnə gecikənlər də ayrı-ayrı (başlıq sayı brifdəki ilə eynidir)."""
-    s = [f"# Tapşırıqlar — {br['tarix']}", ""]
+    s = [f"# Tapşırıqlar — {br['tarix']}", ""] + [f"⚠️ {x}\n" for x in br.get("xeberdarliqlar", [])]
     for x in br["tapsiriqlar"]:
         if not x["say"]:
             continue
@@ -288,6 +296,10 @@ def yoxla(data: dict, md: str | None = None, bild: str | None = None) -> list[st
                       for s in bendler)
             if int(m.group(1)) != b["say"] or cem != b["say"]:
                 x.append(f"brif mətni '{b['ad']}': başlıq {m.group(1)}, bənd {cem}, gözlənilən {b['say']}")
+    if br and br.get("_tapsiriq_kesildi") and TAPSIRIQ_TAM_DEYIL not in br.get("xeberdarliqlar", []):
+        x.append("tapşırıq siyahısı kəsilib, amma 'Tapşırıq siyahısı tam deyil' qeydi yoxdur")
+    if md is not None and br.get("xeberdarliqlar") and any(w not in md for w in br["xeberdarliqlar"]):
+        x.append("brif mətnində xəbərdarlıq qeydi yoxdur")
     if bild is not None and bild != bildiris(saylar):
         x.append("bildiriş mətni saylarla uyğun deyil")
     for k in data.get("kartlar", []):

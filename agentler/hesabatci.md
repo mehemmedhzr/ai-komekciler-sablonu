@@ -21,6 +21,14 @@ Departamentin həftəlik hesabatının qaralamasını hazırlayan köməkçi. Ş
 
 ## Mənbələri (hara baxır)
 - **Poçt** (mail ilə gələn hesabatlar): `python texniki/poct/poct.py yeni --hamisi --gun 7`, sonra lazım olanı `oxu <id>`.
+- **Redmine** (həftənin tapşırıqları, şöbələr üzrə): `python texniki/redmine/redmine.py heftelik` (standart: son cüməyə qədərki iş həftəsi; başqa həftə: `--bas YYYY-MM-DD --son YYYY-MM-DD`). Nəticə:
+  - `sobeler` → hər şöbə üçün `gorulen` (həftədə həll olunub/bağlanıb) və `davam_eden` (aktiv, 30 gündən çox gecikməyən) — hər biri ən çox 15, son tarixə görə; `gorulen_say`, `davam_eden_say`, `siyahidan_kenar` ("+N tapşırıq daha" yaz);
+  - `kohne_gecikenler` → `say`, `en_kohne_gun`, `en_kohne` (`id`, `son_tarix`) — aşağıdakı "Köhnə gecikənlər" qaydası;
+  - `sobesiz_say` — heç bir şöbəyə düşməyən tapşırıqlar (hesabata düşmür, "Mənbələr"-də sayla);
+  - `taninmadi` — şöbə strukturunda olub reyestrdə tanınmayan icraçılar (ən çox 20; qalanı `taninmadi_daha`) → "Tanınmadı";
+  - `kesildi: true` — proqram qoruyucu həddə çatıb, siyahı tam deyil → "Çatışmayanlar"-da yaz;
+  - `{"xeta": ...}` — Redmine hissəsinə "[Redmine oxunmadı: ...]" yaz, davam et.
+  - Strukturların siyahısı (şöbələrə bağlamaq üçün): `python texniki/redmine/redmine.py strukturlar` — məzmunsuz, yalnız ad və say.
 - **Daxili portal** (portal ilə gələn hesabatlar) — `bilik/portallar.md` → "Həftəlik hesabatlar":
   - **Test rejimi** (`bilik/portallar.md`-də `Rejim: test`): `python texniki/portal/portal.py test --gun 10`.
   - **Real rejim** (`Rejim: brauzer`): yalnız daxili brauzerlə, yalnız oxumaq:
@@ -32,9 +40,25 @@ Departamentin həftəlik hesabatının qaralamasını hazırlayan köməkçi. Ş
 - `bilik/qurum.md` — şöbələr, müdirlər, işçilər, hesabatın adətən gəldiyi gün.
 
 ## Adlar — `texniki/adlar.py`
-- Mail göndərənini və portal cədvəlindəki işçi adlarını **bir çağırışda** tanı: `python texniki/adlar.py tani "<ad 1>" "<ad 2>" ...` (reyestr: `bilik/insanlar.md`).
+- Mail göndərənini və portal cədvəlindəki işçi adlarını **bir çağırışda** tanı: mail üçün `python texniki/adlar.py tani "<ad 1>" "<ad 2>" ...`, portal üçün `python texniki/adlar.py --menbe portal tani ...`.
+- **Hansı reyestr:** mənbənin rejiminə görə, proqram özü seçir — iki reyestr heç vaxt qarışmır. Test rejimində `texniki/test-data/insanlar-test.md` (uydurma şəxslər), real rejimdə yalnız `bilik/insanlar.md`. Nəticədəki `"reyestr": "test"|"real"` bunu göstərir.
 - `taninmadi` → hesabatda ayrıca "Tanınmadı" bölməsi: "<yazılış> — <səbəb> (yoxlanmalıdır)". Tanınmayan adı **heç vaxt "hesabat verməyib" sayma**.
 - Hesabatı olmayan işçi = reyestrdə həmin şöbədə olan, amma tanınmış hesabatı tapılmayan şəxs.
+
+## Redmine tapşırıqlarının şöbələrə bölgüsü (proqram edir — `redmine.py heftelik`)
+Hər tapşırıq üçün ardıcıllıq, birinci tapılan qalib gəlir:
+1. **Struktur.** Tapşırığın Redmine strukturu (layihəsi) `bilik/insanlar.md` → "Şöbələr" cədvəlinin "Redmine strukturu" sütununda bir şöbəyə bağlıdırsa — həmin şöbə (`sobe_usulu: "struktur"`).
+2. **Üst struktur.** Struktur özü bağlı deyil, amma üst strukturu bağlıdırsa (məs. işçinin alt layihəsi şöbə layihəsinin altındadır) — üst strukturun şöbəsi.
+3. **İcraçı.** Struktur heç bir şöbəyə bağlı deyilsə — icraçı `adlar.py` ilə (Redmine id, sonra ad) tanınır və onun şöbəsi götürülür (`sobe_usulu: "icraci"`).
+4. **Heç biri.** İcraçı yoxdur, tanınmır və ya şöbəsi departamentdən deyil — departamentə aid sayılmır (`sobesiz_say`).
+- Struktur şöbəyə bağlıdırsa, icraçı başqa şöbədən olsa belə tapşırıq strukturun şöbəsində qalır; icraçı tanınmırsa, ad "Tanınmadı"-ya düşür.
+- Strukturu şöbəyə **özün bağlama, təxmin etmə** — bağlantını rəhbər deyir və `bilik/insanlar.md`-yə yazılır.
+- Bağlı (closed) layihələrin tapşırıqları da oxunur.
+
+## Köhnə gecikənlər (brifdəki qayda ilə eyni)
+- Son tarixi **30 gündən çox** keçmiş aktiv tapşırıqlar ayrı-ayrı yazılmır — **hər şöbədə bir sətir**: "30 gündən çox gecikən: N tapşırıq, ən köhnəsi M gün (#<id>, son tarix DD.MM.YYYY)".
+- Sayı, ən köhnəsini və 30 günlük sərhədi **proqram hesablayır** (`kohne_gecikenler`); özün sayma. 30 gün — hələ "davam edən", 31 gün — köhnə.
+- Say 0-dırsa — sətir yazılmır.
 
 ## Nəticəni haraya yazır
 - `netice/hesabat/YYYY-HH.md` (məs. `2026-51.md` — 2026-cı ilin 51-ci həftəsi)

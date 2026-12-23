@@ -30,6 +30,7 @@ import redmine as rd  # noqa: E402
 GUNLER = ["bazar ertəsi", "çərşənbə axşamı", "çərşənbə", "cümə axşamı", "cümə", "şənbə", "bazar"]
 ILK_SETIR = 300
 KOHNE_GECIKME = 30      # bundan çox gecikən tapşırıqlar brifdə bir sətirdə
+CIXIS_SIYAHI = 10       # ekrana (köməkçiyə) çıxan JSON-da hər tapşırıq siyahısından ən çox neçə; tam siyahı melumat.json-da
 YAXIN_GUN = 3
 
 
@@ -100,6 +101,7 @@ def tapsiriq_melumati() -> dict:
     yox = [rd.yigcam(x, t.unvan, t.men_id) for x in t.yoxlama_gozleyenler()]
     return {
         "rejim": t.rejim,
+        "kesildi": getattr(t, "kesildi", False),
         "aktiv_say": len(aktiv),
         "gecikenler_son_30_gun": yeni_gec,
         "kohne_gecikenler": {"say": len(kohne_gec),
@@ -151,13 +153,32 @@ def yigin() -> dict:
 MELUMAT_FAYLI = KOK / "netice" / "brif" / "melumat.json"   # ofis_ekrani.py --brif bunu oxuyur
 
 
+def yigcam_cixis(n: dict) -> dict:
+    """Köməkçinin oxuduğu çıxış: tapşırıq siyahıları qısaldılır (hər biri ən çox CIXIS_SIYAHI, qalanı sayla),
+    köhnə gecikənlər və digər aktivlər yalnız sayla. Tam məlumat melumat.json-dadır (ofis_ekrani oxuyur)."""
+    tp = n.get("tapsiriq")
+    if not isinstance(tp, dict) or "xeta" in tp:
+        return n
+    q = {k: v for k, v in tp.items() if k not in ("kohne_gecikenler", "diger_aktiv")}
+    for k in ("gecikenler_son_30_gun", "yaxinlasanlar_3_gun", "yoxlamani_gozleyen"):
+        siyahi = tp.get(k, [])
+        q[k] = siyahi[:CIXIS_SIYAHI]
+        if len(siyahi) > CIXIS_SIYAHI:
+            q[k + "_daha"] = len(siyahi) - CIXIS_SIYAHI
+    k = tp.get("kohne_gecikenler", {})
+    q["kohne_gecikenler"] = {"say": k.get("say", 0), "en_kohne_gun": k.get("en_kohne_gun", 0)}
+    q["diger_aktiv_say"] = len(tp.get("diger_aktiv", []))
+    q["tam_siyahi"] = MELUMAT_FAYLI.relative_to(KOK).as_posix()
+    return dict(n, tapsiriq=q)
+
+
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     n = yigin()
     MELUMAT_FAYLI.parent.mkdir(parents=True, exist_ok=True)
     MELUMAT_FAYLI.write_text(json.dumps(n, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps(n, ensure_ascii=False, separators=(",", ":")))
+    print(json.dumps(yigcam_cixis(n), ensure_ascii=False, separators=(",", ":")))
     return 0
 
 

@@ -73,6 +73,7 @@ function draw(d){
  const n=[['Təcili','tecili',1],['Cavab gözləyən','cavab'],['Görüş','gorus'],['Gecikən','geciken',1]].map(([l,k,h])=>({l,v:s[k]||0,h}));
  if(s.subheli)n.push({l:'Şübhəli',v:s.subheli,h:1});
  $('brif').innerHTML=br.basliq?'<h2 style="margin-top:0">'+e(br.basliq)+'</h2>'+nums(n)+['tecili','cavab','gorus','subheli','melumat','hefte'].map(k=>sec(by(k))).join('')+
+  (br.xeberdarliqlar||[]).map(w=>'<p class="warn">⚠️ '+e(w)+'</p>').join('')+
   ((br.xetalar||[]).length?'<p class="warn">Oxunmadı: '+br.xetalar.map(e).join('; ')+'</p>':'')+'<p class="mut">Brif: '+e(gun(br.vaxt))+'</p>':'<p class="mut">Bu gün hələ brif yoxdur.</p>';
  $('desks').innerHTML=(d.kartlar||[]).map(k=>{const ini=k.ad.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
   const on=k.son_isleme&&gun(k.son_isleme).startsWith('bu gün');

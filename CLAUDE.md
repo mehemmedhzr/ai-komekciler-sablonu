@@ -54,7 +54,7 @@ Sadə sual və söhbət üçün köməkçiyə ötürmək lazım deyil.
 | `bilik/insanlar.md` | şəxslər reyestri: düzgün yazılış, şöbə, mail, portal və Redmine görünüşü | yox — `insanlar.example.md` |
 | `bilik/ofis-ekrani.md` | ofis ekranının səviyyəsi və ünvanı | bəli |
 
-**Adlar:** eyni şəxs müxtəlif yazıla bilər (sıra, ə/e/a, ş/sh, x/kh, ata adı). Şəxsi heç vaxt göz ilə müqayisə edib tanıma — `python texniki/adlar.py tani "<ad>" ...` (mail ünvanı ilə: `--mail`). Tanınmayan ad "tanınmadı" kimi göstərilir, heç vaxt "hesabat verməyib" və ya başqa şəxs sayılmır.
+**Adlar:** eyni şəxs müxtəlif yazıla bilər (sıra, ə/e/a, ş/sh, x/kh, ata adı). Şəxsi heç vaxt göz ilə müqayisə edib tanıma — `python texniki/adlar.py tani "<ad>" ...` (mail ünvanı ilə: `--mail`; mənbə: `--menbe poct|redmine|portal`). Reyestri mənbənin rejiminə görə proqram seçir: test rejimində `texniki/test-data/insanlar-test.md` (uydurma), real rejimdə yalnız `bilik/insanlar.md` — ikisi heç vaxt qarışmır. Tanınmayan ad "tanınmadı" kimi göstərilir, heç vaxt "hesabat verməyib" və ya başqa şəxs sayılmır.
 
 Real fayl yoxdursa, nümunəni həmin adla köçür (məs. `bilik/qurum.example.md` → `bilik/qurum.md`) və rəhbərə doldurulmalı olduğunu de. Nümunələr uydurma **"Nümunə Qurum"** üçündür.
 
