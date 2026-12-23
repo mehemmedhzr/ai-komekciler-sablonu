@@ -9,7 +9,11 @@ Brif və ofis ekranı — BÜTÜN SAYLAR BURADA, BİR DƏFƏ hesablanır.
   netice/brif/qeydler.json  — model yazır: hər mail üçün qiymətləndirmə (SAY YOX):
       {"mailler": {"<id>": {"qisa": "...", "son_tarix": "YYYY-MM-DD"|null,
                             "tecili": true|false, "cavab_lazim": true|false}},
-       "hefte_xulasesi": ["...", ...]}          # yalnız cümə, ən çox 3 sətir
+       "hefte_xulasesi": ["...", ...]}          # yalnız cümə, ən çox 3 sətir, yalnız melumat.json-un "hefte" saylarından
+
+"Həftənin xülasəsi" (yalnız cümə): əvvəl proqramın say sətirləri (melumat.json → "hefte"; oxunmayan mənbə açıq
+yazılır), sonra köməkçinin ən çox 3 sətri. Köməkçinin sətrində proqramın saylarında olmayan rəqəm varsa — o sətir
+göstərilmir (qeyd çıxır). Xülasə yoxdursa — "hazırlanmadı" sətri; brif yenə çıxır.
 
 Çıxış (yalnız uyğunluq yoxlaması keçəndə yazılır):
   brif mətni (netice/brif/...md), netice/poct/<tarix>-cavab-gozleyen.md, netice/tapsiriqlar/<tarix>.md,
@@ -58,6 +62,8 @@ BOLMELER = [
     ("hefte", "Həftənin xülasəsi", None),
 ]
 TAPSIRIQ_BOLMELERI = ["geciken", "yaxinlasan", "yoxlama", "diger"]
+HEFTE_SETIR = 3       # köməkçinin həftə xülasəsi: ən çox neçə sətir
+HEFTE_HAZIRLANMADI = "Xülasə hazırlanmadı: köməkçi bu həftə üçün xülasə yazmayıb (yuxarıdakı saylar proqramdandır)"
 
 
 class UygunsuzluqXetasi(Exception):
@@ -114,6 +120,53 @@ def bolme(acar: str, ad: str, elementler: list[dict], hedd: int | None = None) -
 
 
 # ---------------------------------------------------------------- brif qurmaq
+
+def hefte_say_setirleri(h) -> list[str]:
+    """Həftənin sayları — yalnız proqramdan (brif_melumat.py → "hefte"). Oxunmayan mənbə açıq yazılır."""
+    if not isinstance(h, dict) or not h.get("bas"):
+        return ["Həftənin sayları hesablanmayıb: brif_melumat.py cümə məlumatı verməyib"]
+    araliq = f"{date.fromisoformat(h['bas']):%d.%m}–{date.fromisoformat(h['son']):%d.%m}"
+    s = []
+    t = h.get("tapsiriq") or {"xeta": "məlumat yoxdur"}
+    if "xeta" in t:
+        s.append(f"Tapşırıqlar oxunmadı ({araliq}): {t['xeta']} — tapşırıq sayları yoxdur")
+    elif "verilmir" in t:
+        s.append(f"{t['verilmir']} ({araliq})")
+    elif not t.get("sobeler"):
+        s.append(f"Tapşırıqlar ({araliq}): şöbələr üzrə tapşırıq yoxdur")
+    else:
+        for sobe, v in sorted(t["sobeler"].items()):
+            s.append(f"Tapşırıqlar, {sobe} ({araliq}): görülən {v['gorulen']}, davam edən {v['davam_eden']}, "
+                     f"30 gündən çox gecikən {v['kohne_geciken']}")
+    p = h.get("poct") or {"xeta": "məlumat yoxdur"}
+    if "xeta" in p:
+        s.append(f"Poçt oxunmadı ({araliq}): {p['xeta']} — poçt sayları yoxdur")
+    else:
+        hisse = ([f"gələn {p['gelen']} mail"] if "gelen" in p else []) + \
+                ([f"hələ cavab gözləyən {p['cavab_gozleyen']}"] if "cavab_gozleyen" in p else [])
+        if hisse:
+            s.append(f"Poçt ({araliq}): " + ", ".join(hisse))
+        s += [f"Poçt: {x}" for x in p.get("verilmir", [])]
+    return s
+
+
+def hefte_bolmesi(h, xulase) -> tuple[list[dict], dict]:
+    """Proqramın say sətirləri + köməkçinin ən çox HEFTE_SETIR sətri (yalnız proqramın rəqəmləri ilə)."""
+    saylar = hefte_say_setirleri(h)
+    icaze = set(re.findall(r"\d+", " ".join(saylar)))
+    qebul, atildi = [], 0
+    for x in [str(x).strip() for x in (xulase or []) if str(x).strip()][:HEFTE_SETIR]:
+        if set(re.findall(r"\d+", x)) <= icaze:
+            qebul.append(x)
+        else:
+            atildi += 1
+    elementler = [el(x) for x in saylar] + [el(x) for x in qebul]
+    if atildi:
+        elementler.append(el(f"{atildi} xülasə sətri göstərilmədi: proqramın saylarında olmayan rəqəm var"))
+    if not qebul:
+        elementler.append(el(HEFTE_HAZIRLANMADI))
+    return elementler, {"say_setri": len(saylar), "xulase": len(qebul), "atildi": atildi, "hazirlanmadi": not qebul}
+
 
 def tm_el(t: dict, tip: str) -> dict:
     kim = f" — icraçı: {t['kime']}" if t.get("nov") == "verdiyim" and t.get("kime") else ""
@@ -190,8 +243,9 @@ def brif_qur(mel: dict, qeyd: dict) -> dict:
         for t in tp.get("diger_aktiv", []):
             b["diger"].append(tm_el(t, "diger"))
 
+    hefte_info = None
     if mel.get("cume"):
-        b["hefte"] = [el(x) for x in qeyd.get("hefte_xulasesi", [])[:3]]
+        b["hefte"], hefte_info = hefte_bolmesi(mel.get("hefte"), qeyd.get("hefte_xulasesi"))
 
     hedd = {"cavab": CAVAB_HEDDI, "melumat": MELUMAT_HEDDI}
     bolmeler = [bolme(k, ad, b[k], hedd.get(k)) for k, ad, _ in BOLMELER]
@@ -211,7 +265,8 @@ def brif_qur(mel: dict, qeyd: dict) -> dict:
             "rejim": {"poct": poct.get("rejim", "?"), "tapsiriq": tp.get("rejim", "?")},
             "xetalar": xetalar, "xeberdarliqlar": xeberdarliqlar, "_cavab_tam": b["cavab"], "_melumat_tam": b["melumat"],
             "_kohne_tam": kohne_tam if "xeta" not in tp else [],
-            "_tapsiriq_kesildi": bool(isinstance(tp, dict) and tp.get("kesildi"))}
+            "_tapsiriq_kesildi": bool(isinstance(tp, dict) and tp.get("kesildi")),
+            "_cume": bool(mel.get("cume")), "_hefte": hefte_info}
 
 
 TAPSIRIQ_TAM_DEYIL = ("Tapşırıq siyahısı tam deyil: proqram qoruyucu həddə çatıb, bəzi tapşırıqlar oxunmayıb — "
@@ -291,11 +346,15 @@ def yoxla(data: dict, md: str | None = None, bild: str | None = None) -> list[st
                 x.append(f"brif mətni: '{b['ad']}' bölməsi yoxdur")
                 continue
             bendler = m.group(2).splitlines()
-            cem = sum(int(re.search(r"\+(\d+) mail daha", s).group(1)) if "mail daha" in s
-                      else int(re.search(r": (\d+) tapşırıq", s).group(1)) if "Köhnə gecikənlər" in s else 1
-                      for s in bendler)
+            def ced(s):
+                m1 = re.fullmatch(r"- \+(\d+) mail daha, bax: .*", s)
+                m2 = re.match(r"- Köhnə gecikənlər[^:]*: (\d+) tapşırıq", s)
+                return int(m1.group(1)) if m1 else int(m2.group(1)) if m2 else 1
+            cem = sum(ced(s) for s in bendler)
             if int(m.group(1)) != b["say"] or cem != b["say"]:
                 x.append(f"brif mətni '{b['ad']}': başlıq {m.group(1)}, bənd {cem}, gözlənilən {b['say']}")
+    if br and br.get("_cume") and not any(b["acar"] == "hefte" and b["say"] for b in br.get("bolmeler", [])):
+        x.append("cümədir, amma 'Həftənin xülasəsi' bölməsi yoxdur")
     if br and br.get("_tapsiriq_kesildi") and TAPSIRIQ_TAM_DEYIL not in br.get("xeberdarliqlar", []):
         x.append("tapşırıq siyahısı kəsilib, amma 'Tapşırıq siyahısı tam deyil' qeydi yoxdur")
     if md is not None and br.get("xeberdarliqlar") and any(w not in md for w in br["xeberdarliqlar"]):

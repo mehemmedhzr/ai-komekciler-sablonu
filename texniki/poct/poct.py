@@ -54,6 +54,7 @@ ILK_SETIR_UZUNLUGU = 240      # siyahıda mailin neçə simvolu göstərilir
 TAM_MAIL_HEDDI = 12000        # "oxu" komandasında ən çox neçə simvol
 SIYAHI_HEDDI = 60             # bir dəfədə ən çox neçə mail
 CAVABSIZ_GERI_GUN = 14        # cavabsızlar neçə gün geriyə axtarılır
+CAVABSIZ_BAXIS_HEDDI = 300    # cavabsızları axtararkən ən çox neçə mailə baxılır
 
 
 # ---------------------------------------------------------------- köməkçi funksiyalar
@@ -177,8 +178,15 @@ class TestPoct:
             })
         return netice
 
+    # cavabsiz() siyahısı hansı tarixə qədər tamdır: None — bütün axtarış müddəti boyu tamdır
+    cavabsiz_tam_qeder = None
+
     def siyahi(self, baslangic: datetime) -> list[dict]:
         return [m for m in self._mailler() if m["tarix"] >= baslangic]
+
+    def say(self, baslangic: datetime) -> int:
+        """Gələnlər qovluğuna baslangic-dən bəri gələn maillərin sayı (həddsiz)."""
+        return len(self.siyahi(baslangic))
 
     def oxu(self, mail_id: str) -> dict:
         for m in self._mailler():
@@ -306,6 +314,10 @@ class EwsPoct:
              .only(*self._SAHELER).order_by("-datetime_received"))
         return [self._mail(i) for i in q[:SIYAHI_HEDDI]]
 
+    def say(self, baslangic: datetime) -> int:
+        """Gələnlər qovluğuna baslangic-dən bəri gələn maillərin sayı — serverdə sayılır (yalnız oxumaq, həddsiz)."""
+        return self.hesab.inbox.filter(datetime_received__gte=self._ews_vaxt(baslangic)).count()
+
     def oxu(self, mail_id: str) -> dict:
         item = self.hesab.inbox.get(id=self._uzun_id(mail_id))
         return self._mail(item)
@@ -321,8 +333,11 @@ class EwsPoct:
         q = (self.hesab.inbox.filter(datetime_received__gte=self._ews_vaxt(bas),
                                      datetime_received__lte=self._ews_vaxt(hed))
              .only(*self._SAHELER).order_by("-datetime_received"))
-        netice = []
-        for i in q[:300]:
+        netice, baxildi, son_baxilan = [], 0, None
+        self.cavabsiz_tam_qeder = None
+        for i in q[:CAVABSIZ_BAXIS_HEDDI]:
+            baxildi += 1
+            son_baxilan = i.datetime_received.astimezone(self.tz).replace(tzinfo=None)
             if getattr(i.conversation_id, "id", None) in cavablanmis:
                 continue
             if i.sender and (i.sender.email_address or "").lower() == self.menim_unvanim:
@@ -333,7 +348,11 @@ class EwsPoct:
                 continue
             netice.append(self._mail(i))
             if len(netice) >= SIYAHI_HEDDI:
+                self.cavabsiz_tam_qeder = son_baxilan      # yalnız bu tarixdən yenilər tam yoxlanıb
                 break
+        else:
+            if baxildi >= CAVABSIZ_BAXIS_HEDDI:
+                self.cavabsiz_tam_qeder = son_baxilan
         return netice
 
     def teqvim(self, bas: date, son: date) -> list[dict]:

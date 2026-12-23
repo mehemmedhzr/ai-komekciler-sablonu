@@ -6,6 +6,8 @@ Səhər brifi üçün bütün məlumatı BİR yığcam JSON-da qaytarır (yalnı
 İçində: poçt (yeni və cavabsız maillər, ilk sətirləri ilə), bu günün təqvimi,
 Redmine tapşırıqları (aktiv, gecikən — son 30 gün ayrıca, köhnələr say ilə, yaxınlaşan, yoxlamanı gözləyən),
 VIP ünvanları və brifin yazılacağı fayl adı.
+Cümə günü əlavə "hefte": bazar ertəsindən bu günə qədər tapşırıqlar (şöbələr üzrə görülən, davam edən, 30 gündən
+çox gecikən) və poçt (gələn, hələ cavab gözləyən) sayları. Etibarlı hesablana bilməyən say verilmir — yerinə səbəbi.
 
 Mail göndərmir, silmir, köçürmür; Redmine-da heç nə dəyişmir (poct.py və redmine.py-nin oxuma funksiyalarını işlədir).
 Bir mənbə işləməsə, onun yerinə {"xeta": ...} yazılır, qalanı yenə qaytarılır.
@@ -13,6 +15,7 @@ Bir mənbə işləməsə, onun yerinə {"xeta": ...} yazılır, qalanı yenə qa
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -65,7 +68,34 @@ def _mail(m: dict) -> dict:
     return d
 
 
-def poct_melumati() -> dict:
+def hefte_poct(p, cavabsiz: list[dict], bas: datetime) -> dict:
+    """Həftənin poçt sayları. Etibarlı olmayan say verilmir, "verilmir"-də səbəbi yazılır."""
+    d, verilmir = {"rejim": p.rejim}, []
+    try:
+        d["gelen"] = p.say(bas)
+    except Exception as e:
+        verilmir.append(f"gələn maillərin sayı verilmir: {type(e).__name__}")
+    hedd = getattr(p, "cavabsiz_tam_qeder", None)
+    if hedd is not None and hedd >= bas:
+        verilmir.append("hələ cavab gözləyənlərin sayı verilmir: poçt siyahısı qoruyucu həddə çatıb, "
+                        "həftənin bütün maillərinə baxılmayıb")
+    else:
+        d["cavab_gozleyen"] = sum(1 for m in cavabsiz if m["tarix"] >= bas)
+    if verilmir:
+        d["verilmir"] = verilmir
+    return d
+
+
+def hefte_tapsiriq(bas: date, son: date) -> dict:
+    """Həftənin tapşırıq sayları şöbələr üzrə (redmine.py heftelik ilə eyni bölgü). Siyahı kəsilibsə — say verilmir."""
+    t = rd.redmine_ac(None)
+    n = rd.k_heftelik(t, argparse.Namespace(bas=bas.isoformat(), son=son.isoformat(), reyestr=None, yalniz_say=True))
+    if n.get("kesildi"):
+        return {"rejim": t.rejim, "verilmir": "Tapşırıq sayları verilmir: siyahı tam deyil (proqramın qoruyucu həddi)"}
+    return {"rejim": t.rejim, "sobeler": n["sobe_uzre_say"]}
+
+
+def poct_melumati(hefte_bas: datetime | None = None) -> dict:
     p = poct.poct_ac()
     indi = datetime.now()
     # əvvəlki iş gününün 00:00-dan bəri (bazar ertəsi: cümədən, bazar: cümədən, şənbə: cümədən)
@@ -83,6 +113,7 @@ def poct_melumati() -> dict:
         "cavabsiz": [dict(_mail(m), gun_kecib=(indi - m["tarix"]).days)
                      for m in cavabsiz[:poct.SIYAHI_HEDDI] if m["id"] not in yeni_id],
         "cavabsiz_say": len(cavabsiz),
+        **({"_hefte": hefte_poct(p, cavabsiz, hefte_bas)} if hefte_bas else {}),
     }, p
 
 
@@ -132,10 +163,14 @@ def brif_fayli() -> str:
 
 def yigin() -> dict:
     bu_gun = date.today()
-    n = {"tarix": bu_gun.isoformat(), "gun": GUNLER[bu_gun.weekday()], "cume": bu_gun.weekday() == 4,
+    cume = bu_gun.weekday() == 4
+    hefte_bas = datetime.combine(bu_gun - timedelta(days=bu_gun.weekday()), datetime.min.time())
+    n = {"tarix": bu_gun.isoformat(), "gun": GUNLER[bu_gun.weekday()], "cume": cume,
          "brif_fayli": brif_fayli(), "vip": vip_unvanlari()}
+    hp = None
     try:
-        n["poct"], p = poct_melumati()
+        n["poct"], p = poct_melumati(hefte_bas if cume else None)
+        hp = n["poct"].pop("_hefte", None)
         try:
             n["teqvim"] = teqvim_melumati(p)
         except Exception as e:
@@ -147,6 +182,14 @@ def yigin() -> dict:
         n["tapsiriq"] = tapsiriq_melumati()
     except Exception as e:
         n["tapsiriq"] = {"xeta": f"{type(e).__name__}: {poct.qisalt(str(e), 200)}"}
+    if cume:
+        h = {"bas": hefte_bas.date().isoformat(), "son": bu_gun.isoformat(),
+             "poct": hp if hp is not None else {"xeta": n["poct"].get("xeta", "poçt oxunmadı")}}
+        try:
+            h["tapsiriq"] = hefte_tapsiriq(hefte_bas.date(), bu_gun)
+        except Exception as e:
+            h["tapsiriq"] = {"xeta": f"{type(e).__name__}: {poct.qisalt(str(e), 200)}"}
+        n["hefte"] = h
     return n
 
 
