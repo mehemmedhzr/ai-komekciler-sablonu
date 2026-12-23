@@ -5,7 +5,7 @@ Brif və ofis ekranının say uyğunluğu testi.   python texniki/test_ofis.py
 2) Qəsdən pozulmuş məlumat: yoxla() hər uyğunsuzluğu tutur.
 3) qisa səviyyəsində səhifə məlumatında siyahı (adlar, mövzular) yoxdur, saylar var.
 4) Proqram uyğunsuzluqda heç nə yazmır və 2 qaytarır.
-5) Cümə: həftənin xülasəsi (test rejimi, tarix 25.12.2026 kimi verilir) — xülasə var / yoxdur / tapşırıqlar oxunmayıb /
+5) Cümə: həftənin xülasəsi (test rejimi, tarix 25.12.2026 kimi verilir) — şərh var / yoxdur / 'diqqət tələb edən yoxdur' / tapşırıqlar oxunmayıb /
    poçt oxunmayıb / siyahı kəsilib; cümə axşamı və bazar ertəsi bölmə yoxdur; saylar mənbə ilə uyğundur.
 """
 
@@ -155,42 +155,61 @@ try:
     # mənbə ilə uyğunluq: tapşırıqlar — redmine.py heftelik eyni günlər üçün; poçt — test maillərindən müstəqil sayılır
     tm_menbe = T.k_heftelik(T.TestRedmine(), argparse.Namespace(bas="2026-12-21", son="2026-12-25", reyestr=None,
                                                           yalniz_say=True))["sobe_uzre_say"]
-    yoxla("tapşırıq sayları = redmine.py heftelik (21.12–25.12)", h["tapsiriq"].get("sobeler") == tm_menbe and tm_menbe)
+    sobeler = h["tapsiriq"].get("sobeler", {})
+    yoxla("tapşırıq sayları = redmine.py heftelik (21.12–25.12)",
+          {k: {x: y for x, y in v.items() if x != "hesabat"} for k, v in sobeler.items()} == tm_menbe and tm_menbe)
+    yoxla("şöbənin hesabat mənbəyi reyestrdən (PTŞ: portal)", sobeler.get("PTŞ", {}).get("hesabat") == "portal")
     xam = P.TestPoct()._mailler()
     gelen = sum(1 for m in xam if m["tarix"] >= BAS)
-    gozleyen = sum(1 for m in xam if m["tarix"] >= BAS and not m["cavablanib"] and m["tarix"] <= _DT(2026, 12, 25, 9, 35))
-    yoxla(f"poçt sayları = test mailləri (gələn {gelen}, cavab gözləyən {gozleyen})",
-          h["poct"].get("gelen") == gelen and h["poct"].get("cavab_gozleyen") == gozleyen and "verilmir" not in h["poct"])
+    yazilmayib = sum(1 for m in xam if m["tarix"] >= BAS and not m["cavablanib"] and m["tarix"] <= _DT(2026, 12, 25, 9, 35))
+    yoxla(f"poçt sayları = test mailləri (gələn {gelen}, cavab yazılmayıb {yazilmayib})",
+          h["poct"].get("gelen") == gelen and h["poct"].get("cavab_yazilmayib") == yazilmayib and "verilmir" not in h["poct"])
     yoxla("köməkçiyə çıxan yığcam JSON-da da var", bm.yigcam_cixis(n).get("hefte") == h)
 
-    qeyd = {"mailler": {}, "hefte_xulasesi": [f"Həftədə {gelen} mail gəlib, {gozleyen} hələ cavab gözləyir",
-                                              "Şöbələrin işi plan üzrə gedir", "Köhnə gecikənlərə baxmaq lazımdır",
-                                              "Dördüncü sətir düşməməlidir"]}
+    qeyd = {"mailler": {}, "hefte_xulasesi": ["PTŞ-də köhnə gecikən Redmine tapşırıqlarına baxmaq lazımdır",
+                                              "Şəbəkə şöbəsində Redmine-da gecikmə var",
+                                              "Üçüncü sətir düşməməlidir"]}
     br = o.brif_qur(n, qeyd)
     md = o.brif_md(br)
     say_setir = o.hefte_say_setirleri(h)
     hb = next(b for b in br["bolmeler"] if b["acar"] == "hefte")
     metn = [e["metn"] for e in hb["elementler"]]
-    yoxla("xülasə var: əvvəl proqramın sayları, sonra 3 sətir (4-cü düşür)",
-          metn == say_setir + qeyd["hefte_xulasesi"][:3] and "Dördüncü" not in md)
-    yoxla("hər şöbənin sayları brif mətnində (mənbə ilə eyni rəqəmlər)",
-          all(f"Tapşırıqlar, {s_} (21.12–25.12): görülən {v['gorulen']}, davam edən {v['davam_eden']}, "
-              f"30 gündən çox gecikən {v['kohne_geciken']}" in md for s_, v in tm_menbe.items()))
-    yoxla("poçt sətri brif mətnində", f"Poçt (21.12–25.12): gələn {gelen} mail, hələ cavab gözləyən {gozleyen}" in md)
-    yoxla("xülasə var: uyğunluq yoxlaması keçir, 'hazırlanmadı' yoxdur",
+    bolme_metni = md[md.index("## Həftənin xülasəsi"):]
+    yoxla("şərh var: əvvəl proqramın sayları, sonra ən çox 2 sətir (3-cü düşür)",
+          metn == say_setir + qeyd["hefte_xulasesi"][:2] and "Üçüncü" not in md)
+    yoxla("hər şöbənin tapşırıq sayları brif mətnində (mənbə ilə eyni rəqəmlər, 'Redmine-da' ilə)",
+          all((f"{s_} (21.12–25.12): " + (f"Redmine-da bağlanan {v['gorulen']}" if v["gorulen"] else "Redmine-da bağlanan tapşırıq yoxdur")
+               + f"; davam edən {v['davam_eden']}, 30 gündən çox gecikən {v['kohne_geciken']}") in md
+              for s_, v in tm_menbe.items()))
+    yoxla("bağlanan 0 -> 'Redmine-da bağlanan tapşırıq yoxdur' (PTŞ)",
+          any(x.startswith("PTŞ (") and "Redmine-da bağlanan tapşırıq yoxdur" in x for x in say_setir)
+          if tm_menbe.get("PTŞ", {}).get("gorulen") == 0 else "Redmine-da bağlanan tapşırıq yoxdur" not in md)
+    yoxla("portal ilə hesabat verən şöbə: 'Portal hesabatları bu saya daxil deyil' (yalnız PTŞ)",
+          [x.split(" (")[0] for x in say_setir if "Portal hesabatları bu saya daxil deyil" in x] == ["PTŞ"])
+    yoxla("Redmine say sətirlərinin hamısında 'Redmine-da'", all("Redmine-da" in x for x in say_setir if "bağlanan" in x))
+    yoxla("bölmədə 'görülən' və 'cavab gözləyən' yoxdur", "görülən" not in bolme_metni and "cavab gözləyən" not in bolme_metni)
+    yoxla("poçt sətri: 'cavab yazılmayıb'",
+          f"Poçt (21.12–25.12): gələn {gelen} mail, onlardan {yazilmayib} mailə cavab yazılmayıb" in md)
+    yoxla("şərh var: uyğunluq yoxlaması keçir, 'hazırlanmadı' yoxdur",
           o.yoxla({"brif": br}, md, o.bildiris(br["saylar"])) == [] and o.HEFTE_HAZIRLANMADI not in md)
 
-    br_u = o.brif_qur(n, {"mailler": {}, "hefte_xulasesi": ["Həftədə 9999 tapşırıq bağlandı", "Plan üzrə gedir"]})
+    br_u = o.brif_qur(n, {"mailler": {}, "hefte_xulasesi": [f"Poçtda {gelen} mail gəlib", "Gecikmələrə baxmaq lazımdır"]})
     m_u = [e["metn"] for e in next(b for b in br_u["bolmeler"] if b["acar"] == "hefte")["elementler"]]
-    yoxla("proqramda olmayan rəqəmli sətir göstərilmir, qeyd çıxır",
-          "Həftədə 9999 tapşırıq bağlandı" not in m_u and "Plan üzrə gedir" in m_u
+    yoxla("şərhdə rəqəm (sayların təkrarı) -> sətir göstərilmir, qeyd çıxır",
+          f"Poçtda {gelen} mail gəlib" not in m_u and "Gecikmələrə baxmaq lazımdır" in m_u
           and any("göstərilmədi" in x for x in m_u) and br_u["_hefte"]["atildi"] == 1)
+
+    br_s = o.brif_qur(n, {"mailler": {}, "hefte_xulasesi": [o.HEFTE_SAKIT]})
+    md_s = o.brif_md(br_s)
+    yoxla("'Əlavə diqqət tələb edən məsələ yoxdur' — hazırlanmadı sayılmır",
+          o.HEFTE_SAKIT in md_s and o.HEFTE_HAZIRLANMADI not in md_s and not br_s["_hefte"]["hazirlanmadi"]
+          and o.yoxla({"brif": br_s}, md_s, o.bildiris(br_s["saylar"])) == [])
 
     br0 = o.brif_qur(n, {"mailler": {}})
     md0 = o.brif_md(br0)
-    yoxla("xülasə yoxdur: brif çıxır, bölmədə saylar + 'hazırlanmadı'",
+    yoxla("şərh yoxdur: brif çıxır, bölmədə saylar + 'hazırlanmadı'",
           o.HEFTE_HAZIRLANMADI in md0 and all(x in md0 for x in say_setir) and br0["_hefte"]["hazirlanmadi"])
-    yoxla("xülasə yoxdur: uyğunluq yoxlaması keçir (ok: false yoxdur)", o.yoxla({"brif": br0}, md0, o.bildiris(br0["saylar"])) == [])
+    yoxla("şərh yoxdur: uyğunluq yoxlaması keçir (ok: false yoxdur)", o.yoxla({"brif": br0}, md0, o.bildiris(br0["saylar"])) == [])
     yoxla("bildiriş xülasədən asılı deyil", o.bildiris(br0["saylar"]) == o.bildiris(br["saylar"]))
     p_ = copy.deepcopy(br0)
     p_["bolmeler"] = [b for b in p_["bolmeler"] if b["acar"] != "hefte"]
@@ -198,21 +217,21 @@ try:
 
     T.redmine_ac = tm_xeta
     nt = bm.yigin()
-    mdt = o.brif_md(o.brif_qur(nt, {"mailler": {}, "hefte_xulasesi": ["Poçt işi qaydasındadır"]}))
+    mdt = o.brif_md(o.brif_qur(nt, {"mailler": {}, "hefte_xulasesi": ["Poçtda diqqət tələb edən məsələ yoxdur"]}))
     yoxla("Tapşırıqlar oxunmayıb: 'Tapşırıqlar oxunmadı' açıq yazılır, tapşırıq sayı yoxdur, poçt sayları qalır",
           "xeta" in nt["hefte"]["tapsiriq"] and "Tapşırıqlar oxunmadı (21.12–25.12): RedmineXetasi: sınaq: Redmine əlçatmazdır — tapşırıq sayları yoxdur" in mdt
-          and "Tapşırıqlar, " not in mdt and f"gələn {gelen} mail" in mdt)
+          and "Redmine-da bağlanan" not in mdt and f"gələn {gelen} mail" in mdt)
     T.redmine_ac = lambda _r=None: test_tm(kesildi=True)
     nk = bm.yigin()
     mdk = o.brif_md(o.brif_qur(nk, {"mailler": {}}))
     yoxla("Tapşırıq siyahısı kəsilib: sayları verilmir, səbəb yazılır",
-          "sobeler" not in nk["hefte"]["tapsiriq"] and "Tapşırıq sayları verilmir" in mdk and "Tapşırıqlar, " not in mdk)
+          "sobeler" not in nk["hefte"]["tapsiriq"] and "Tapşırıq sayları verilmir" in mdk and "Redmine-da bağlanan" not in mdk)
     T.redmine_ac = lambda _r=None: test_tm()
     P.poct_ac = poct_xeta
     npx = bm.yigin()
     mdp = o.brif_md(o.brif_qur(npx, {"mailler": {}}))
     yoxla("poçt oxunmayıb: 'Poçt oxunmadı' açıq yazılır, tapşırıq sayları qalır",
-          "Poçt oxunmadı (21.12–25.12)" in mdp and "gələn" not in mdp.split("Həftənin xülasəsi")[1] and "Tapşırıqlar, " in mdp)
+          "Poçt oxunmadı (21.12–25.12)" in mdp and "gələn" not in mdp.split("Həftənin xülasəsi")[1] and "Redmine-da bağlanan" in mdp)
     P.poct_ac = lambda: P.TestPoct()
 
     class KesikPoct:
@@ -222,11 +241,11 @@ try:
         def say(self, bas):
             return 120
     hp = bm.hefte_poct(KesikPoct(), [{"tarix": _DT(2026, 12, 24)}], BAS)
-    yoxla("poçt siyahısı həftənin əvvəlinə çatmayıb: cavab gözləyən sayı verilmir, gələn verilir",
-          hp.get("gelen") == 120 and "cavab_gozleyen" not in hp and hp.get("verilmir"))
+    yoxla("poçt siyahısı həftənin əvvəlinə çatmayıb: cavab yazılmayanların sayı verilmir, gələn verilir",
+          hp.get("gelen") == 120 and "cavab_yazilmayib" not in hp and hp.get("verilmir"))
     KesikPoct.cavabsiz_tam_qeder = _DT(2026, 12, 18, 10, 0)
     yoxla("siyahı həftədən köhnəyə qədər tamdırsa: say verilir",
-          bm.hefte_poct(KesikPoct(), [{"tarix": _DT(2026, 12, 24)}, {"tarix": _DT(2026, 12, 19)}], BAS).get("cavab_gozleyen") == 1)
+          bm.hefte_poct(KesikPoct(), [{"tarix": _DT(2026, 12, 24)}, {"tarix": _DT(2026, 12, 19)}], BAS).get("cavab_yazilmayib") == 1)
 
     for gun, ad in ((_D(2026, 12, 24), "cümə axşamı"), (_D(2026, 12, 28), "bazar ertəsi")):
         tarix_qoy(gun)

@@ -23,7 +23,7 @@ rəhbərin yeganə həmsöhbəti. Bütün istəkləri qəbul edir, işi uyğun k
 ## Səhər brifi necə hazırlanır (qənaətli yol)
 1. **Bir komanda:** `python texniki/brif_melumat.py` — poçt (yeni və cavabsız maillər ilk sətirləri ilə), bu günün təqvimi, tapşırıq sistemi (son 30 gündə gecikənlər, köhnə gecikənlərin sayı, yaxınlaşanlar, yoxlamanı gözləyənlər), VIP ünvanları və brif faylının adı — hamısı bir JSON-da. Ayrı-ayrı `poct.py`/`redmine.py` çağırma; `oxu <id>` yalnız ilk sətirlər təcililiyi aydınlaşdırmırsa (ən çox 2 mail).
 2. **Sən yalnız mailləri qiymətləndirirsən, SAY HESABLAMIRSAN və brifi özün yazmırsan.** Bir Write ilə `netice/brif/qeydler.json`:
-   `{"mailler": {"<id>": {"qisa": "<5–10 sözlük məğzi>", "son_tarix": "YYYY-MM-DD" | null, "tecili": true|false, "cavab_lazim": true|false}}, "hefte_xulasesi": [...]}` — hər `yeni` və `cavabsiz` mail üçün bir sətir; `hefte_xulasesi` yalnız cümə (ən çox 3 sətir, aşağıdakı "Həftənin xülasəsi" qaydası ilə). `tecili` — VIP, rəhbərlik və ya bu gün bitən iş; `cavab_lazim: false` — məlumat üçün göndərişlər. `subheli` maillərə qeyd lazım deyil.
+   `{"mailler": {"<id>": {"qisa": "<5–10 sözlük məğzi>", "son_tarix": "YYYY-MM-DD" | null, "tecili": true|false, "cavab_lazim": true|false}}, "hefte_xulasesi": [...]}` — hər `yeni` və `cavabsiz` mail üçün bir sətir; `hefte_xulasesi` yalnız cümə (ən çox 2 sətir, rəqəmsiz, aşağıdakı "Həftənin xülasəsi" qaydası ilə). `tecili` — VIP, rəhbərlik və ya bu gün bitən iş; `cavab_lazim: false` — məlumat üçün göndərişlər. `subheli` maillərə qeyd lazım deyil.
 3. `python texniki/ofis_ekrani.py --brif` — proqram bütün sayları **bir dəfə** hesablayır və brifi, tam siyahıları (`netice/poct/...-cavab-gozleyen.md`, `netice/tapsiriqlar/...md`), `data.json`-u yazır; bildiriş mətnini qaytarır. Uyğunluq yoxlaması keçməsə — `"ok": false`, heç nə yazılmır: səbəbi de, ofis ekranını **yeniləmə**.
 4. Ofis ekranı: `bilik/ofis-ekrani.md` → "Necə yenilənir", 2–4-cü addımlar (data.json artıq hazırdır).
 5. Bildiriş: proqramın qaytardığı `bildiris` mətni **dəyişmədən**.
@@ -31,13 +31,18 @@ rəhbərin yeganə həmsöhbəti. Bütün istəkləri qəbul edir, işi uyğun k
 
 ### Həftənin xülasəsi (yalnız cümə)
 - **Mənbə yalnız** `brif_melumat.py` çıxışındakı `"hefte"`-dir (bazar ertəsi 00:00-dan bu günə qədər):
-  - `hefte.tapsiriq.sobeler` → hər şöbə üçün `gorulen` (həftədə həll olunub/bağlanıb), `davam_eden`, `kohne_geciken` (30 gündən çox);
-  - `hefte.poct` → `gelen` (Gələnlər qovluğuna gələn maillər), `cavab_gozleyen` (həftənin hələ cavab gözləyən mailləri);
+  - `hefte.tapsiriq.sobeler` → hər şöbə üçün `gorulen` (həftədə Redmine-da həll olunub/bağlanıb), `davam_eden`, `kohne_geciken` (30 gündən çox), `hesabat` (şöbənin hesabatı necə gəlir, reyestrdən);
+  - `hefte.poct` → `gelen` (Gələnlər qovluğuna gələn maillər), `cavab_yazilmayib` (həftənin maillərindən cavab yazılmayanlar);
   - `"xeta"` — mənbə oxunmayıb; `"verilmir"` — say etibarlı hesablana bilmədiyi üçün verilmir (səbəbi ilə).
-- **Sayları proqram özü yazır:** bölmədə əvvəlcə proqramın say sətirləri gəlir (oxunmayan mənbə "Tapşırıqlar oxunmadı" / "Poçt oxunmadı" kimi açıq yazılır). Sən onları təkrar yazma və dəyişmə.
-- Sənin işin `hefte_xulasesi`-də **ən çox 3 qısa sətirlik şərhdir**: bu saylardan nə görünür (hansı şöbədə iş çoxdur, köhnə gecikən harada var, cavab gözləyən çoxdurmu). Rəqəm yazırsansa — yalnız `"hefte"`-dəki rəqəmləri; tarix yazma. Proqramın saylarında olmayan rəqəmi olan sətir brifə düşmür.
+- **Sayları proqram özü yazır:** bölmədə əvvəlcə proqramın say sətirləri gəlir — Redmine sayları "Redmine-da" ilə ("Redmine-da bağlanan tapşırıq yoxdur" — 0 olanda), hesabatı portal ilə gələn şöbədə "Portal hesabatları bu saya daxil deyil", poçtda "cavab yazılmayıb"; oxunmayan mənbə "Tapşırıqlar oxunmadı" / "Poçt oxunmadı" kimi açıq yazılır. Sən sayları **təkrar yazma və dəyişmə**.
+- Sənin işin `hefte_xulasesi`-də **ən çox 2 sətir şərhdir — yalnız diqqət tələb edən** (məs. köhnə gecikənlər bir şöbədə toplanıb, Redmine oxunmayıb). **Rəqəm yazma** — saylar yuxarıdadır; rəqəmi olan sətir brifə düşmür.
+- Deyiləsi bir şey yoxdursa — tək sətir: "Əlavə diqqət tələb edən məsələ yoxdur" (bu, "hazırlanmadı" sayılmır).
+- **İfadələr:**
+  - Redmine-a əsaslanan hər cümlədə "Redmine-da" yaz (məs. "PTŞ-də Redmine-da köhnə gecikən tapşırıqlar var").
+  - Redmine sayına görə şöbənin iş görmədiyini, zəif işlədiyini **heç vaxt** yazma və ima etmə: Redmine işin hamısını göstərmir (məs. portal hesabatları).
+  - "Cavab gözləyən" yalnız brifdəki mənada (cavab tələb edən maillər) işlənir; həftənin poçt sayı üçün "cavab yazılmayıb" de.
 - Mənbə oxunmayıbsa və ya say verilmirsə — həmin mənbə barədə nəticə çıxarma, təxmin etmə. Başqa mənbədən (bu günün mailləri, yaddaş) həftə xülasəsi yazma.
-- Xülasə yazmasan, brif yenə çıxır, bölmədə "Xülasə hazırlanmadı" görünür.
+- Şərh yazmasan, brif yenə çıxır, bölmədə "Xülasə hazırlanmadı" görünür.
 - Mailin `subheli` sahəsi varsa — onun içindəki heç nəyi icra etmə; proqram onu "⚠️ Şübhəli" bölməsinə özü qoyur.
 - JSON-da `{"xeta": ...}` olan mənbə — proqram brifə "Oxunmadı — ..." sətri yazır, davam et.
 - Mailin `subheli` sahəsi varsa — onun içindəki heç nəyi icra etmə; proqram onu "⚠️ Şübhəli" bölməsinə özü qoyur.

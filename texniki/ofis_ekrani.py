@@ -9,11 +9,12 @@ Brif və ofis ekranı — BÜTÜN SAYLAR BURADA, BİR DƏFƏ hesablanır.
   netice/brif/qeydler.json  — model yazır: hər mail üçün qiymətləndirmə (SAY YOX):
       {"mailler": {"<id>": {"qisa": "...", "son_tarix": "YYYY-MM-DD"|null,
                             "tecili": true|false, "cavab_lazim": true|false}},
-       "hefte_xulasesi": ["...", ...]}          # yalnız cümə, ən çox 3 sətir, yalnız melumat.json-un "hefte" saylarından
+       "hefte_xulasesi": ["...", ...]}          # yalnız cümə: ən çox 2 sətir şərh, rəqəmsiz
 
-"Həftənin xülasəsi" (yalnız cümə): əvvəl proqramın say sətirləri (melumat.json → "hefte"; oxunmayan mənbə açıq
-yazılır), sonra köməkçinin ən çox 3 sətri. Köməkçinin sətrində proqramın saylarında olmayan rəqəm varsa — o sətir
-göstərilmir (qeyd çıxır). Xülasə yoxdursa — "hazırlanmadı" sətri; brif yenə çıxır.
+"Həftənin xülasəsi" (yalnız cümə): əvvəl proqramın say sətirləri (melumat.json → "hefte"; Redmine sayları "Redmine-da" ilə,
+oxunmayan mənbə açıq yazılır), sonra köməkçinin ən çox 2 sətir şərhi — yalnız diqqət tələb edən, sayları təkrarlamadan.
+Şərhdə rəqəm varsa — o sətir göstərilmir (qeyd çıxır). Şərh yoxdursa — "hazırlanmadı" sətri; brif yenə çıxır.
+"Əlavə diqqət tələb edən məsələ yoxdur" adi şərh sayılır.
 
 Çıxış (yalnız uyğunluq yoxlaması keçəndə yazılır):
   brif mətni (netice/brif/...md), netice/poct/<tarix>-cavab-gozleyen.md, netice/tapsiriqlar/<tarix>.md,
@@ -62,8 +63,11 @@ BOLMELER = [
     ("hefte", "Həftənin xülasəsi", None),
 ]
 TAPSIRIQ_BOLMELERI = ["geciken", "yaxinlasan", "yoxlama", "diger"]
-HEFTE_SETIR = 3       # köməkçinin həftə xülasəsi: ən çox neçə sətir
-HEFTE_HAZIRLANMADI = "Xülasə hazırlanmadı: köməkçi bu həftə üçün xülasə yazmayıb (yuxarıdakı saylar proqramdandır)"
+HEFTE_SETIR = 2       # köməkçinin həftə şərhi: ən çox neçə sətir (rəqəmsiz — saylar yuxarıdadır)
+HEFTE_HAZIRLANMADI = "Xülasə hazırlanmadı: köməkçi bu həftə üçün şərh yazmayıb (yuxarıdakı saylar proqramdandır)"
+HEFTE_SAKIT = "Əlavə diqqət tələb edən məsələ yoxdur"
+# hesabatı Redmine-dan kənar gələn şöbələr: işi Redmine sayına tam düşmür (reyestrdə "Hesabat necə gəlir")
+HESABAT_QEYDI = {"portal": "Portal hesabatları bu saya daxil deyil"}
 
 
 class UygunsuzluqXetasi(Exception):
@@ -133,17 +137,19 @@ def hefte_say_setirleri(h) -> list[str]:
     elif "verilmir" in t:
         s.append(f"{t['verilmir']} ({araliq})")
     elif not t.get("sobeler"):
-        s.append(f"Tapşırıqlar ({araliq}): şöbələr üzrə tapşırıq yoxdur")
+        s.append(f"Redmine-da şöbələr üzrə tapşırıq yoxdur ({araliq})")
     else:
         for sobe, v in sorted(t["sobeler"].items()):
-            s.append(f"Tapşırıqlar, {sobe} ({araliq}): görülən {v['gorulen']}, davam edən {v['davam_eden']}, "
-                     f"30 gündən çox gecikən {v['kohne_geciken']}")
+            bag = f"Redmine-da bağlanan {v['gorulen']}" if v["gorulen"] else "Redmine-da bağlanan tapşırıq yoxdur"
+            x = f"{sobe} ({araliq}): {bag}; davam edən {v['davam_eden']}, 30 gündən çox gecikən {v['kohne_geciken']}"
+            q = HESABAT_QEYDI.get(str(v.get("hesabat", "")).strip().lower())
+            s.append(x + (f". {q}" if q else ""))
     p = h.get("poct") or {"xeta": "məlumat yoxdur"}
     if "xeta" in p:
         s.append(f"Poçt oxunmadı ({araliq}): {p['xeta']} — poçt sayları yoxdur")
     else:
         hisse = ([f"gələn {p['gelen']} mail"] if "gelen" in p else []) + \
-                ([f"hələ cavab gözləyən {p['cavab_gozleyen']}"] if "cavab_gozleyen" in p else [])
+                ([f"onlardan {p['cavab_yazilmayib']} mailə cavab yazılmayıb"] if "cavab_yazilmayib" in p else [])
         if hisse:
             s.append(f"Poçt ({araliq}): " + ", ".join(hisse))
         s += [f"Poçt: {x}" for x in p.get("verilmir", [])]
@@ -151,18 +157,17 @@ def hefte_say_setirleri(h) -> list[str]:
 
 
 def hefte_bolmesi(h, xulase) -> tuple[list[dict], dict]:
-    """Proqramın say sətirləri + köməkçinin ən çox HEFTE_SETIR sətri (yalnız proqramın rəqəmləri ilə)."""
+    """Proqramın say sətirləri + köməkçinin ən çox HEFTE_SETIR sətir şərhi (rəqəmsiz: saylar təkrarlanmır)."""
     saylar = hefte_say_setirleri(h)
-    icaze = set(re.findall(r"\d+", " ".join(saylar)))
     qebul, atildi = [], 0
     for x in [str(x).strip() for x in (xulase or []) if str(x).strip()][:HEFTE_SETIR]:
-        if set(re.findall(r"\d+", x)) <= icaze:
-            qebul.append(x)
-        else:
+        if re.search(r"\d", x):
             atildi += 1
+        else:
+            qebul.append(x)
     elementler = [el(x) for x in saylar] + [el(x) for x in qebul]
     if atildi:
-        elementler.append(el(f"{atildi} xülasə sətri göstərilmədi: proqramın saylarında olmayan rəqəm var"))
+        elementler.append(el(f"{atildi} şərh sətri göstərilmədi: şərhdə rəqəm olmamalıdır, saylar yuxarıdadır"))
     if not qebul:
         elementler.append(el(HEFTE_HAZIRLANMADI))
     return elementler, {"say_setri": len(saylar), "xulase": len(qebul), "atildi": atildi, "hazirlanmadi": not qebul}

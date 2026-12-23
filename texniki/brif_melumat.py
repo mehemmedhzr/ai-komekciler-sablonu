@@ -7,7 +7,7 @@ Səhər brifi üçün bütün məlumatı BİR yığcam JSON-da qaytarır (yalnı
 Redmine tapşırıqları (aktiv, gecikən — son 30 gün ayrıca, köhnələr say ilə, yaxınlaşan, yoxlamanı gözləyən),
 VIP ünvanları və brifin yazılacağı fayl adı.
 Cümə günü əlavə "hefte": bazar ertəsindən bu günə qədər tapşırıqlar (şöbələr üzrə görülən, davam edən, 30 gündən
-çox gecikən) və poçt (gələn, hələ cavab gözləyən) sayları. Etibarlı hesablana bilməyən say verilmir — yerinə səbəbi.
+çox gecikən; şöbənin hesabat mənbəyi ilə) və poçt (gələn, cavab yazılmayan) sayları. Etibarlı hesablana bilməyən say verilmir — yerinə səbəbi.
 
 Mail göndərmir, silmir, köçürmür; Redmine-da heç nə dəyişmir (poct.py və redmine.py-nin oxuma funksiyalarını işlədir).
 Bir mənbə işləməsə, onun yerinə {"xeta": ...} yazılır, qalanı yenə qaytarılır.
@@ -77,22 +77,25 @@ def hefte_poct(p, cavabsiz: list[dict], bas: datetime) -> dict:
         verilmir.append(f"gələn maillərin sayı verilmir: {type(e).__name__}")
     hedd = getattr(p, "cavabsiz_tam_qeder", None)
     if hedd is not None and hedd >= bas:
-        verilmir.append("hələ cavab gözləyənlərin sayı verilmir: poçt siyahısı qoruyucu həddə çatıb, "
+        verilmir.append("cavab yazılmayan maillərin sayı verilmir: poçt siyahısı qoruyucu həddə çatıb, "
                         "həftənin bütün maillərinə baxılmayıb")
     else:
-        d["cavab_gozleyen"] = sum(1 for m in cavabsiz if m["tarix"] >= bas)
+        d["cavab_yazilmayib"] = sum(1 for m in cavabsiz if m["tarix"] >= bas)
     if verilmir:
         d["verilmir"] = verilmir
     return d
 
 
 def hefte_tapsiriq(bas: date, son: date) -> dict:
-    """Həftənin tapşırıq sayları şöbələr üzrə (redmine.py heftelik ilə eyni bölgü). Siyahı kəsilibsə — say verilmir."""
+    """Həftənin tapşırıq sayları şöbələr üzrə (redmine.py heftelik ilə eyni bölgü). Siyahı kəsilibsə — say verilmir.
+    "hesabat": şöbənin hesabatı necə gəlir (reyestrdən, məs. portal) — Redmine sayına daxil olmayan iş üçün qeyd."""
     t = rd.redmine_ac(None)
     n = rd.k_heftelik(t, argparse.Namespace(bas=bas.isoformat(), son=son.isoformat(), reyestr=None, yalniz_say=True))
     if n.get("kesildi"):
         return {"rejim": t.rejim, "verilmir": "Tapşırıq sayları verilmir: siyahı tam deyil (proqramın qoruyucu həddi)"}
-    return {"rejim": t.rejim, "sobeler": n["sobe_uzre_say"]}
+    r = rd.adlar.Reyestr(rd.adlar.TEST_REYESTR if t.rejim == "test" else rd.adlar.REYESTR)
+    hesabat = {x["qisa"]: x.get("hesabat", "") for x in r.sobeler}
+    return {"rejim": t.rejim, "sobeler": {k: dict(v, hesabat=hesabat.get(k, "")) for k, v in n["sobe_uzre_say"].items()}}
 
 
 def poct_melumati(hefte_bas: datetime | None = None) -> dict:
